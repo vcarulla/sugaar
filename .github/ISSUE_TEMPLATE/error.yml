@@ -1,0 +1,19 @@
+name: Something does not work
+description: An error, or something that does not do what it says
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**This is public.** Do not paste real inventories, host names, addresses, codes or keys: invent an example."
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "What you did, what you expected and what you got." }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Version, description: "The output of: sugaar version" }
+    validations: { required: true }
+  - type: dropdown
+    id: system
+    attributes: { label: System, options: [Windows, macOS, Linux] }
+    validations: { required: true }

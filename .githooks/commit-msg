@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+header=$(head -1 "$1")
+# Allow the merges and reverts git writes by itself
+[[ "$header" =~ ^(Merge|Revert|fixup!|squash!) ]] && exit 0
+pattern='^(feat|fix|chore|docs|refactor|test|perf|build|ci|style)(\([a-z0-9 ._/-]+\))?!?: .+'
+if [[ ! "$header" =~ $pattern ]]; then
+	echo "✗ The commit does not follow Conventional Commits." >&2
+	echo "  Format: <type>(optional scope): description" >&2
+	echo "  Types: feat|fix|chore|docs|refactor|test|perf|build|ci|style" >&2
+	exit 1
+fi

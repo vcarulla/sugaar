@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Deadlines, Not Scores: Combining Decision Tables and Exploit Prediction for Vulnerability Remediation</title>
+<style>
+@page{size:A4;margin:17mm 21mm}
+body{font:10.2pt/1.38 "Times New Roman",Times,serif;color:#111;max-width:168mm;margin:0 auto;text-align:justify;hyphens:auto}
+h1{font-size:18pt;line-height:1.18;text-align:center;margin:0 0 8pt}h2{font-size:12.5pt;margin:15pt 0 4pt}h3{font-size:10.6pt;margin:10pt 0 3pt}
+h1,h2,h3{hyphens:none;text-wrap:balance;break-after:avoid}h2,h3{text-align:left}p{margin:0 0 6pt}
+.by{text-align:center;margin-bottom:12pt}.abs{margin:0 9mm 10pt;font-size:9.7pt}
+table{border-collapse:collapse;width:100%;font-size:9pt;line-height:1.3;border-top:1.2pt solid #111;border-bottom:1.2pt solid #111;text-align:left;hyphens:none}
+th{border-bottom:.6pt solid #111;font-weight:bold}td,th{padding:2.4pt 6pt 2.4pt 0;vertical-align:top}.n td:not(:first-child),.n th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+figure{margin:9pt 0 11pt;break-inside:avoid}figcaption{font-size:9pt;margin:0 0 4pt;text-align:left}figure img{width:100%;margin-top:3pt}
+.eq{display:flex;justify-content:space-between;margin:5pt 0 7pt;padding-left:12mm}math{font-size:1.05em}
+.th{margin:5pt 0 7pt}li{margin-bottom:2.5pt}ul,ol{margin:2pt 0 7pt;padding-left:15pt}
+.ref{font-size:8.7pt;line-height:1.25;padding-left:0;list-style:none;text-align:left}.ref li{padding-left:18pt;text-indent:-18pt}a{color:inherit;text-decoration:none;overflow-wrap:anywhere}code{font:8.8pt Menlo,monospace}
+</style></head><body>
+<h1>Deadlines, Not Scores: Combining Decision Tables and Exploit Prediction for Vulnerability Remediation</h1>
+<p class="by">Victor Carulla<br>SUGAAR project<br><i>Technical report, version 1. 30 December 2026.</i></p>
+<p class="abs"><b>About this document.</b> This is not an academic paper, nor does it claim to be one. It is a technical report for anyone interested in how SUGAAR weighs and prioritises vulnerabilities.</p>
+
+<div class="abs"><p><b>Abstract.</b> Organisations cannot fix every published vulnerability at once, so they need a defensible order. Severity scores describe potential harm but predict exploitation poorly; exploit prediction scores do the reverse; and recent government policy replaces scores with a decision table that ignores predicted likelihood. We describe the rule used by SUGAAR, a vulnerability management tool. It starts from the four criteria of CISA’s Binding Operational Directive 26-04 (exposure, known exploitation, automatability and technical impact) and adds two likelihood thresholds from the Exploit Prediction Scoring System (EPSS). The output is one of five remediation deadlines, with the reasons that produced it. We state the rule formally, show that it is monotone in every input, and list exactly where it departs from the directive. We then evaluate it on four consecutive periods from June 2025 to December 2026, using EPSS scores as published at the start of each period; two periods were not examined while the rule was designed. Across 142 vulnerabilities later added to CISA’s Known Exploited Vulnerabilities catalog, the two most urgent levels select 11.6% of vulnerabilities and contain 45% of those later exploited, against 31% for a CVSS ranking of equal size. An EPSS ranking of equal size reaches 46%. The rule therefore does not predict exploitation better than EPSS at that budget. Its contribution is to retain EPSS-level coverage while also accounting for exposure and impact, and while producing explainable deadlines.</p>
+<p><b>Keywords:</b> vulnerability management, risk prioritisation, EPSS, SSVC, CVSS, KEV, decision support</p></div>
+
+<h2>1. Introduction</h2>
+<p>A remediation team asks a narrow question: <i>by when must this be fixed, on this machine?</i> The common public signals answer different questions. The Common Vulnerability Scoring System (CVSS) [1] describes technical severity. EPSS [2, 3] estimates the probability that a vulnerability will be exploited somewhere within 30 days. The Known Exploited Vulnerabilities (KEV) catalog [4] records that exploitation has already happened. None of them knows whether the affected asset can be reached.</p>
+<p>In June 2026 CISA issued Binding Operational Directive (BOD) 26-04 [5], which revoked the earlier KEV-centred directive. It assigns deadlines through a table with four inputs: whether the asset is publicly exposed, whether the vulnerability is in KEV, whether an attacker can automate exploitation, and whether success gives partial or total control. This is close in spirit to Stakeholder-Specific Vulnerability Categorization (SSVC) [6]. It is transparent, but it has no notion of likelihood for vulnerabilities that are not yet known to be exploited. In our data, applied to an exposed asset, it places about half of all vulnerabilities under a deadline of 14 days or less.</p>
+<p>This report provides:</p>
+<ol><li>a five-level rule that joins the BOD 26-04 criteria with EPSS, stated precisely enough to be reimplemented (Section 4);</li>
+<li>a check of its formal properties and an explicit list of its departures from the directive (Section 5);</li>
+<li>a retrospective evaluation that avoids using later EPSS scores, compares methods at equal effort, and reports the result that does not favour us (Sections 6 and 7).</li></ol>
+
+<h2>2. Background and related work</h2>
+<p><b>Severity.</b> Allodi and Massacci [7] used a case-control design and concluded that fixing a vulnerability only because its CVSS score is high is equivalent to choosing at random. Spring et al. [8] argue that the CVSS scoring formula lacks justification and that the score is misused as a measure of risk.</p>
+<p><b>Likelihood.</b> Jacobs et al. [9] frame remediation as a trade-off between coverage and efficiency, and the EPSS line of work [2, 3] trains models on observed exploitation. FIRST, which publishes EPSS, states that there is no universal threshold, that the score is not a complete measure of risk, that direct evidence of exploitation should supersede it, and that multiplying it by CVSS has no interpretable meaning [10].</p>
+<p><b>Past exploitation.</b> NIST’s Likely Exploited Vulnerabilities (LEV) metric [11] accumulates historical EPSS scores to estimate whether exploitation has already occurred, and proposes the maximum of EPSS, KEV membership and LEV as a composite probability. Its authors note that its margin of error is currently unknown.</p>
+<p><b>Combined rules.</b> Vulnerability Management Chaining [12] selects vulnerabilities that are in KEV or have EPSS of at least 0.088, and then requires CVSS of at least 7.0. Its evaluation takes the <i>highest</i> EPSS score seen during the study period. That score may postdate exploitation, so the reported figures are not directly comparable with ours. Hellsten et al. [13] compare four scoring systems on a reconstructed power-grid network, find strong disagreement between them, and suggest that hybrid approaches may be more suitable, while cautioning that their own weighted formulas are heuristic.</p>
+
+<h2>3. Theoretical framework</h2>
+<h3>3.1 From risk to deadlines</h3>
+<p>Risk is usually described as a function of likelihood and consequence. For deadlines, time must appear explicitly. Suppose that exploitation of vulnerability <i>v</i> arrives with a constant hazard <i>λ<sub>v</sub></i> per day, and that exploitation of asset <i>a</i> causes a loss <i>L<sub>va</sub></i>. Let <i>r<sub>a</sub></i> ∈ [0, 1] express how reachable the asset is. If the fix is applied after <i>T</i> days, the expected loss before remediation is</p>
+<div class="eq"><math displaystyle="true"><mi>R</mi><mo>(</mo><mi>T</mi><mo>)</mo><mo>=</mo><msub><mi>L</mi><mrow><mi>v</mi><mi>a</mi></mrow></msub><mo>(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>r</mi><mi>a</mi></msub><msub><mi>λ</mi><mi>v</mi></msub><mi>T</mi></mrow></msup><mo>)</mo><mo>≈</mo><msub><mi>L</mi><mrow><mi>v</mi><mi>a</mi></mrow></msub><msub><mi>r</mi><mi>a</mi></msub><msub><mi>λ</mi><mi>v</mi></msub><mi>T</mi></math><span>(1)</span></div>
+<p>where the approximation holds for small <i>r<sub>a</sub>λ<sub>v</sub>T</i>. If an organisation tolerates at most <i>B</i> expected loss per finding, the latest acceptable deadline is</p>
+<div class="eq"><math displaystyle="true"><msup><mi>T</mi><mo>*</mo></msup><mo>≈</mo><mfrac><mi>B</mi><mrow><msub><mi>L</mi><mrow><mi>v</mi><mi>a</mi></mrow></msub><msub><mi>r</mi><mi>a</mi></msub><msub><mi>λ</mi><mi>v</mi></msub></mrow></mfrac></math><span>(2)</span></div>
+<p>Equation (2) says that a deadline should shorten as likelihood, reachability or loss grows. An EPSS probability <i>p</i> over 30 days corresponds, under the same assumption, to</p>
+<div class="eq"><math displaystyle="true"><msub><mi>λ</mi><mi>v</mi></msub><mo>=</mo><mo>−</mo><mfrac><mrow><mi>ln</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mn>30</mn></mfrac></math><span>(3)</span></div>
+<p>so moving from <i>p</i> = 1% to <i>p</i> = 10% raises the hazard by a factor of about 10.5. This motivates thresholds spaced by an order of magnitude instead of linearly.</p>
+<h3>3.2 Why not compute the product</h3>
+<p>Equation (2) guides the design; it is not evaluated by the tool. EPSS concerns exploitation anywhere, not on a given asset. Neither <i>L</i> nor <i>r</i> is known on a ratio scale, and CVSS is not a substitute for <i>L</i>. A product of such quantities would look precise without being so. We therefore keep only the property that survives when the inputs are ordinal, namely monotonicity, and map ordered categories to ordered deadlines. This follows the SSVC argument for decision trees over numeric scores [6].</p>
+<h3>3.3 Evidence before prediction</h3>
+<p>Known exploitation is an observation; EPSS is a forecast. When the first exists it takes precedence, as FIRST recommends [10]. In the rule, exploitation evidence is evaluated first and EPSS can never lower the resulting urgency.</p>
+
+<h2>4. The prioritisation rule</h2>
+<p>Each finding is a pair (vulnerability, asset) with five inputs:</p>
+<ul><li><b>X</b>, exposure: the asset is reachable from the internet. Unknown exposure is treated as exposed.</li>
+<li><b>K</b>, known exploitation: the vulnerability is in KEV, or CISA’s SSVC assessment marks it as actively exploited, or a source trusted by the operator says so.</li>
+<li><b>A</b>, automatable, and <b>C</b>, total control: taken from CISA’s SSVC assessments (the Vulnrichment programme [14]), as distributed by the National Vulnerability Database (NVD).</li>
+<li><b>p</b>, the current EPSS probability, divided at 1% and 10%.</li></ul>
+<p>When CISA has not assessed a vulnerability, A and C are derived from its CVSS vector. A holds for a network attack of low complexity that needs no privileges or user interaction; C holds when confidentiality and integrity impact are both high. With neither source, the rule assumes A = no and C = yes, the directive’s own default for vulnerabilities outside KEV.</p>
+<figure><figcaption><b>Table 1.</b> The rule. The first matching row applies. ∧ is “and”, ∨ is “or”.</figcaption>
+<table><tr><th>Level</th><th>Exposed or unknown</th><th>Internal</th><th>Deadline</th></tr>
+<tr><td>P1</td><td>K ∧ (A ∨ C), or A ∧ C ∧ p ≥ 10%</td><td>K ∧ A ∧ C</td><td>3 days</td></tr>
+<tr><td>P2</td><td>K, or A ∧ C, or p ≥ 10%</td><td>K</td><td>14 days</td></tr>
+<tr><td>P3</td><td>(A ∨ C) ∧ p ≥ 1%</td><td>p ≥ 10%</td><td>30 days</td></tr>
+<tr><td>P4</td><td>A ∨ C</td><td>A, or C ∧ p ≥ 1%</td><td>60 days</td></tr>
+<tr><td>P5</td><td>otherwise</td><td>otherwise</td><td>next upgrade</td></tr></table></figure>
+<p><b>Asset importance.</b> The operator may mark an asset as high or low importance. High raises P2–P4 by one level. Low reduces P1–P4 by one level, except when K holds. <b>Order within a level.</b> Known exploitation comes first, then known ransomware use, then EPSS, then CVSS. CVSS thus acts only as a last tie-breaker and as a source for missing data. <b>Compromise check.</b> Fixing a flaw does not evict an intruder. When K ∧ C holds and either X or A holds, the tool also advises looking for signs of compromise. These are the rows for which the directive requires forensic triage. <b>Explanation.</b> Every result carries the inputs that produced it, for example “known exploited (KEV), automatable, total control, exposed”.</p>
+
+<h2>5. Properties</h2>
+<p class="th"><b>Property 1 (monotonicity).</b> <i>Before the importance adjustment, making any single input worse (X, K, A or C from no to yes, or p to a higher band) never produces a less urgent level.</i> The inputs form 2<sup>4</sup> × 3 = 48 states with 128 single-step comparisons. We verified all of them exhaustively; the check is part of the test suite.</p>
+<p class="th"><b>Property 2 (safe handling of unknown exposure).</b> <i>Treating unknown exposure as exposed is never less urgent than the level obtained once exposure is known.</i> This follows from Property 1. The same does not hold for A: the default A = no can understate urgency until an assessment is published.</p>
+<p class="th"><b>Property 3 (agreement with BOD 26-04).</b> <i>For p &lt; 1%, the rule gives the directive’s deadline in 12 of its 16 rows, including all eight rows with known exploitation.</i> The four departures are listed in Table 2. This is also checked by an automated test.</p>
+<figure><figcaption><b>Table 2.</b> Departures from BOD 26-04: exposed assets, no known exploitation.</figcaption>
+<table><tr><th>Automatable</th><th>Control</th><th>BOD 26-04</th><th>p &lt; 1%</th><th>1% ≤ p &lt; 10%</th><th>p ≥ 10%</th></tr>
+<tr><td>yes</td><td>total</td><td>3 days</td><td>14 days</td><td>14 days</td><td>3 days</td></tr>
+<tr><td>yes</td><td>partial</td><td>14 days</td><td>60 days</td><td>30 days</td><td>14 days</td></tr>
+<tr><td>no</td><td>total</td><td>14 days</td><td>60 days</td><td>30 days</td><td>14 days</td></tr>
+<tr><td>no</td><td>partial</td><td>60 days</td><td>next upgrade</td><td>next upgrade</td><td>14 days</td></tr></table></figure>
+<p>These departures are deliberate and make the rule <i>more permissive</i> than the directive where predicted likelihood is low. An organisation bound by BOD 26-04 must use the directive’s deadlines. In the other direction, high EPSS makes the rule stricter in two cases without known exploitation: internal assets (30 days, where the directive gives 60 days or the next upgrade), and the last row of Table 2.</p>
+
+<h2>6. Evaluation method</h2>
+<p><b>Question.</b> Standing at a past date, and using what was known then, how many of the vulnerabilities exploited afterwards would the rule have placed in its urgent levels, and at what cost?</p>
+<p><b>Periods.</b> We use four consecutive periods starting on 30 June 2025, 31 December 2025, 30 March 2026 and 30 June 2026, the last one ending on 30 December 2026. The rule and its thresholds were chosen while looking at the last two (<i>design</i>). The first two (<i>reserved</i>) were evaluated once, after the rule had been fixed and implemented. They are earlier than the design periods, so they test transfer to unseen data but not to the future.</p>
+<p><b>Population.</b> All non-rejected CVEs with identifiers from 2020 onwards that were published by the start date, had an EPSS score that day and were not yet in KEV: 149,521, 173,520, 187,850 and 207,835 vulnerabilities. <b>Outcome.</b> Addition to KEV during the period: 32, 32, 23 and 55 vulnerabilities.</p>
+<p><b>Inputs as of the start date.</b> EPSS scores are the daily file for that date. For vulnerabilities later exploited, SSVC values come from the last revision of the public Vulnrichment repository before the start date. For the rest we use the current assessment if its timestamp is not later than the start date. All others fall back to the CVSS vector, for which only the current value was available. A dated SSVC assessment was available for 70% of the population and for 116 of the 142 exploited vulnerabilities.</p>
+<p><b>Measures.</b> <i>Effort</i> is the share of the population selected. <i>Coverage</i> (recall) is the share of later-exploited vulnerabilities selected. <i>Efficiency</i> (precision) is the share of selected vulnerabilities later exploited. <i>Lift</i> is coverage divided by effort; 1 is what random selection achieves. Since methods select different amounts, we compare at <i>equal effort</i>: in each period, EPSS and CVSS rankings are cut at the number of vulnerabilities that the rule selected, with ties resolved in expectation. Intervals for coverage are 95% Wilson intervals. Intervals for differences are 95% paired bootstrap intervals over exploited vulnerabilities (5,000 resamples).</p>
+<p>By construction no vulnerability has K = yes at the start, so this evaluates the predictive part of the rule only. All assets are assumed exposed.</p>
+
+<h2>7. Results</h2>
+<figure><figcaption><b>Table 3.</b> Coverage of later-exploited vulnerabilities at equal effort. Differences are in percentage points (rule minus baseline).</figcaption>
+<table class="n"><tr><th>Periods and levels</th><th>Effort</th><th>Rule [95% CI]</th><th>EPSS</th><th>Difference</th><th>CVSS</th><th>Difference</th></tr>
+<tr><td>Reserved, P1–P2</td><td>12.1%</td><td>45% [34, 57]</td><td>47%</td><td>−14 to +11</td><td>28%</td><td>+6 to +30</td></tr>
+<tr><td>Reserved, P1–P3</td><td>17.1%</td><td>56% [44, 68]</td><td>50%</td><td>−3 to +16</td><td>38%</td><td>+6 to +31</td></tr>
+<tr><td>Design, P1–P2</td><td>11.2%</td><td>45% [34, 56]</td><td>46%</td><td>−13 to +10</td><td>33%</td><td>+2 to +22</td></tr>
+<tr><td>Design, P1–P3</td><td>18.7%</td><td>60% [49, 70]</td><td>53%</td><td>−1 to +17</td><td>48%</td><td>0 to +26</td></tr>
+<tr><td>All, P1</td><td>1.0%</td><td>15% [10, 22]</td><td>16%</td><td>−7 to +4</td><td>7%</td><td>+1 to +14</td></tr>
+<tr><td>All, P1–P2</td><td>11.6%</td><td>45% [37, 53]</td><td>46%</td><td>−10 to +7</td><td>31%</td><td>+7 to +22</td></tr>
+<tr><td>All, P1–P3</td><td>18.0%</td><td>58% [50, 66]</td><td>51%</td><td>+1 to +14</td><td>43%</td><td>+6 to +24</td></tr></table></figure>
+<p><b>Against CVSS</b>, the rule covers more at every cut in both the reserved and the design periods, although the interval for design P1–P3 touches zero. <b>Against EPSS</b>, it is indistinguishable at P1 and P1–P2. At P1–P3 it covers seven points more in the pooled data, but the interval barely excludes zero and includes it in each half separately, so we treat this as a hint and not as a finding. Coverage in the reserved periods is close to that in the design periods, so we see no sign of severe overfitting, although the samples are too small to exclude a moderate one.</p>
+<figure><img src="coverage.svg" alt="Coverage against effort for EPSS, CVSS, the rule and the directive"><figcaption><b>Figure 1.</b> Coverage against effort, all periods. Diamonds: the rule, cumulative by level. Squares: BOD 26-04 for exposed assets without known exploitation.</figcaption></figure>
+<p><b>Against the directive.</b> For exposed assets, the 3-day tier of BOD 26-04 selects 9.5% of vulnerabilities and covers 28% of those later exploited. Its tiers of up to 14 days select 50.5% and cover 83%. Both figures fill missing assessments from the CVSS vector, as our rule does. The rule’s intermediate levels split that large second group: P1–P3 reaches 58% with 18.0% of the effort. The directive covers more in absolute terms, because it demands more.</p>
+<figure><figcaption><b>Table 4.</b> Each level and each signal on its own, all periods, exposed assets.</figcaption>
+<table class="n"><tr><th>Selection</th><th>Effort</th><th>Coverage [95% CI]</th><th>Efficiency</th><th>Lift</th></tr>
+<tr><td>P1</td><td>0.98%</td><td>15% [10, 22]</td><td>0.297%</td><td>15.0</td></tr><tr><td>P2</td><td>10.61%</td><td>30% [23, 38]</td><td>0.056%</td><td>2.9</td></tr><tr><td>P3</td><td>6.39%</td><td>13% [9, 20]</td><td>0.041%</td><td>2.1</td></tr><tr><td>P4</td><td>33.09%</td><td>26% [20, 34]</td><td>0.016%</td><td>0.8</td></tr><tr style="border-bottom:.6pt solid #111"><td>P5</td><td>48.93%</td><td>15% [10, 22]</td><td>0.006%</td><td>0.3</td></tr>
+<tr><td>EPSS ≥ 10%</td><td>3.11%</td><td>32% [25, 40]</td><td>0.201%</td><td>10.2</td></tr><tr><td>EPSS ≥ 1%</td><td>14.87%</td><td>50% [42, 58]</td><td>0.066%</td><td>3.4</td></tr><tr><td>Automatable and total control</td><td>9.46%</td><td>28% [21, 36]</td><td>0.059%</td><td>3.0</td></tr><tr><td>CVSS ≥ 9</td><td>13.86%</td><td>35% [28, 43]</td><td>0.050%</td><td>2.5</td></tr><tr><td>Public proof of concept (SSVC)</td><td>16.20%</td><td>17% [12, 24]</td><td>0.021%</td><td>1.0</td></tr></table></figure>
+<p><b>Levels are ordered.</b> Lift falls at each step, from 15.0 at P1 to 0.3 at P5, which is what an ordinal scale should show. <b>P5 is not empty:</b> 15% of later-exploited vulnerabilities were there. <b>Public proof of concept</b>, as recorded in SSVC, performed like random selection here, so the rule displays it without using it.</p>
+<p><b>Sensitivity.</b> Varying the upper EPSS threshold over 5%, 10% and 20%, and the lower one over 0.5%, 1% and 2%, moves P1–P3 effort between 14.2% and 24.2%, and coverage between 54% and 65%. The upper threshold barely changes this cut, since it mainly moves vulnerabilities between urgent levels. The lower one sets how much work is accepted.</p>
+
+<h2>8. Discussion</h2>
+<p><b>What the rule adds to EPSS.</b> If the only goal were to anticipate which vulnerabilities enter KEV, sorting by EPSS would do as well at an effort near 12%, with less machinery. That ranking, however, treats an internet-facing server and an isolated one alike, does not distinguish partial from total control, and gives an order but no deadline. The rule includes those considerations without a measurable loss of coverage in this data. Whether they reduce <i>harm</i>, as opposed to improving prediction, is a claim about consequences that KEV cannot test. We hold it on the grounds given in Section 3, not as an empirical result.</p>
+<p><b>What it adds to the directive.</b> The table in BOD 26-04 is clear about exploited vulnerabilities, and we adopt that part unchanged. For the rest, EPSS splits a group that would otherwise be half of the total. The price is explicit in Table 2: longer deadlines where likelihood is low.</p>
+<p><b>Frequency matters.</b> Of 252 vulnerabilities added to KEV in the last period, 187 were published after its start date and could not have been ranked on that date by any method. Refreshing data often is therefore at least as important as the choice of rule.</p>
+
+<h2>9. Limitations</h2>
+<ul><li><b>Few events.</b> 142 exploited vulnerabilities give wide intervals. Absence of a significant difference is not evidence of equality.</li>
+<li><b>KEV as ground truth.</b> It is incomplete and reflects the priorities of a US agency. Exploitation unknown to CISA counts here as no exploitation, which lowers measured efficiency for every method.</li>
+<li><b>Possible optimism.</b> CVSS vectors and scores are current values, and may have been revised after exploitation. SSVC values for exploited and other vulnerabilities were recovered by different routes.</li>
+<li><b>Design on part of the data.</b> The pooled rows of Table 3 include the design periods. Only the reserved rows are free of that influence, and they precede the design periods in time. An evaluation on data after December 2026 is still needed.</li>
+<li><b>Not an inventory.</b> The population is all recent CVEs, not those present in an organisation. Vulnerabilities also recur across periods until exploited.</li>
+<li><b>Unevaluated parts.</b> The internal column of Table 1, the importance adjustment, the ransomware ordering and the compromise advice are design judgements.</li>
+<li><b>Changing inputs.</b> The EPSS model changed in June 2026, and the last period uses the new version. Fixed thresholds do not keep a fixed meaning across versions.</li>
+<li><b>Constant hazard.</b> Equations (1)–(3) are a simplification used to motivate the design. Exploitation tends to cluster in time.</li></ul>
+
+<h2>10. Conclusion</h2>
+<p>A small decision table can combine evidence of exploitation, predicted likelihood, impact and exposure, and return a deadline that a person can check by hand. In four retrospective periods it covered more later-exploited vulnerabilities than CVSS at equal effort and about as many as EPSS. We do not claim that it is the best possible rule. We claim that it is explicit, monotone, reproducible, and honest about where it relaxes current government guidance. The next step is a prospective evaluation with the rule frozen as published here.</p>
+
+<h2>Reproducibility</h2>
+<p>All input data are public. The code is public, at https://github.com/vcarulla/sugaar. There, <code>scripts/measure-priorities.py</code> downloads the inputs and rebuilds each period, and <code>scripts/evaluate.py</code> produces the numbers in Tables 3 and 4 and Figure 1. The rule is in <code>internal/match/priority.go</code>, and its properties are checked in <code>priority_test.go</code>. NVD and KEV files change daily, so a later run may differ slightly.</p>
+<h2>Disclosure</h2>
+<p>The author develops SUGAAR. The software, the analysis and this report were prepared with the assistance of an AI system (Claude, by Anthropic). This work is not endorsed by CISA, NIST or FIRST.</p>
+
+<h2>References</h2>
+<ul class="ref">
+<li>[1] FIRST. <i>Common Vulnerability Scoring System v3.1: Specification Document</i>. https://www.first.org/cvss/v3.1/specification-document</li>
+<li>[2] J. Jacobs, S. Romanosky, B. Edwards, I. Adjerid, M. Roytman. Exploit Prediction Scoring System (EPSS). <i>Digital Threats: Research and Practice</i> 2(3), 2021. doi:10.1145/3436242</li>
+<li>[3] J. Jacobs, S. Romanosky, O. Suciu, B. Edwards, A. Sarabi. Enhancing Vulnerability Prioritization: Data-Driven Exploit Predictions with Community-Driven Insights. <i>IEEE EuroS&amp;P Workshops</i>, 194–206, 2023. doi:10.1109/EuroSPW59978.2023.00027</li>
+<li>[4] CISA. <i>Known Exploited Vulnerabilities Catalog</i>. https://www.cisa.gov/known-exploited-vulnerabilities-catalog</li>
+<li>[5] CISA. <i>Binding Operational Directive 26-04: Prioritizing Security Updates Based on Risk</i>. June 2026. https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk</li>
+<li>[6] J. M. Spring, E. Hatleback, A. Householder, A. Manion, D. Shick. <i>Prioritizing Vulnerability Response: A Stakeholder-Specific Vulnerability Categorization</i>. Software Engineering Institute, Carnegie Mellon University, 2019.</li>
+<li>[7] L. Allodi, F. Massacci. Comparing Vulnerability Severity and Exploits Using Case-Control Studies. <i>ACM Transactions on Information and System Security</i> 17(1), 2014. doi:10.1145/2630069</li>
+<li>[8] J. Spring, E. Hatleback, A. Householder, A. Manion, D. Shick. Time to Change the CVSS? <i>IEEE Security &amp; Privacy</i> 19(2), 74–78, 2021. doi:10.1109/MSEC.2020.3044475</li>
+<li>[9] J. Jacobs, S. Romanosky, I. Adjerid, W. Baker. Improving Vulnerability Remediation Through Better Exploit Prediction. <i>Journal of Cybersecurity</i> 6(1), 2020. doi:10.1093/cybsec/tyaa015</li>
+<li>[10] FIRST. <i>EPSS Frequently Asked Questions</i>. https://www.first.org/epss/faq (accessed December 2026)</li>
+<li>[11] P. Mell, J. Spring. <i>Likely Exploited Vulnerabilities: A Proposed Metric for Vulnerability Exploitation Probability</i>. NIST CSWP 41, 2025. doi:10.6028/NIST.CSWP.41</li>
+<li>[12] N. Shimizu, M. Hashimoto. Vulnerability Management Chaining: An Integrated Framework for Efficient Cybersecurity Risk Prioritization. <i>IEEE Access</i> 14, 31407–31424, 2026. doi:10.1109/ACCESS.2026.3665768. Method as described in arXiv:2506.01220v2.</li>
+<li>[13] K. Hellsten, J. Herttuainen, A. Kam, A. Johnson, D. Welsh, K. K. Kaski. When Cyber Scoring Systems Diverge: An Empirical Comparison. arXiv:2609.37217, 2026.</li>
+<li>[14] CISA. <i>Vulnrichment</i>. https://github.com/cisagov/vulnrichment</li>
+</ul></body></html>

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+echo "▶ pre-push: format + vet + tests"
+test -z "$(gofmt -l .)" || { echo "Run gofmt first" >&2; exit 1; }
+go vet ./...
+go test ./...

@@ -1,0 +1,25 @@
+# Env files
+.env
+.env.local
+.env*.local
+
+# Logs
+*.log
+
+# System
+.DS_Store
+*.pem
+
+# Local / private
+.claude/
+private/
+*.zip
+
+# Go
+/sugaar
+/sugaar.exe
+/dist/
+*.db
+*.db-shm
+*.db-wal
+testdata/fuzz/

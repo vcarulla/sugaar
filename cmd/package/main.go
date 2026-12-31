@@ -1,0 +1,278 @@
+// Command package builds the installers, with the add-ons chosen. They are not signed.
+//
+//	go run ./cmd/package                    asks which add-ons, and builds them for every system
+//	go run ./cmd/package -here              builds it for this computer and installs it
+package main
+
+import (
+	"archive/tar"
+	"bufio"
+	"cmp"
+	"compress/gzip"
+	"crypto/sha256"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"slices"
+	"strings"
+
+	"golang.org/x/term"
+
+	"github.com/vcarulla/sugaar/internal/setup"
+)
+
+const none = "none"
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, "ERROR:", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	version := flag.String("version", "0.1.0", "version of the program")
+	chosen := flag.String("addons", "", "add-ons to include, separated by commas, or «none» (default: it asks)")
+	systems := flag.String("systems", "darwin,linux,windows", "systems to build for")
+	here := flag.Bool("here", false, "build it only for this computer and install it")
+	out := flag.String("out", "dist", "folder for the installers")
+	flag.Parse()
+	if !regexp.MustCompile(`^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$`).MatchString(*version) {
+		return fmt.Errorf("the version «%s» does not look like 1.2.3", *version)
+	}
+	available, err := listAddons("addons")
+	if err != nil {
+		return err
+	}
+	if *chosen == "" && len(available) > 0 {
+		if !term.IsTerminal(int(os.Stdin.Fd())) {
+			return errors.New("say which add-ons to include with -addons, or -addons none")
+		}
+		if *chosen, err = ask(os.Stdin, os.Stdout, available); err != nil {
+			return err
+		}
+	}
+	tags, err := choose(*chosen, available)
+	if err != nil {
+		return err
+	}
+	work, err := os.MkdirTemp("", "sugaar-package-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(work)
+	b := builder{version: *version, tags: tags, work: work, out: *out}
+	fmt.Println("Add-ons:", cmp.Or(strings.Join(tags, ", "), none))
+	if *here {
+		program, err := b.build(runtime.GOOS, runtime.GOARCH)
+		if err != nil {
+			return err
+		}
+		return command(program, "install")
+	}
+	if err := os.MkdirAll(*out, 0o755); err != nil {
+		return err
+	}
+	for system := range strings.SplitSeq(*systems, ",") {
+		make, has := map[string]func() error{"darwin": b.mac, "linux": b.linux, "windows": b.windows}[system]
+		if !has {
+			return fmt.Errorf("unknown system: %s", system)
+		}
+		if err := make(); err != nil {
+			return fmt.Errorf("%s: %w", system, err)
+		}
+	}
+	return b.sums()
+}
+
+// listAddons reads which ones there are: each has a file with_<id>.go.
+func listAddons(folder string) ([]string, error) {
+	files, err := filepath.Glob(filepath.Join(folder, "with_*.go"))
+	if err != nil {
+		return nil, err
+	}
+	if _, err := os.Stat(folder); err != nil {
+		return nil, errors.New("run it from the folder of the project")
+	}
+	var ids []string
+	for _, f := range files {
+		ids = append(ids, strings.TrimSuffix(strings.TrimPrefix(filepath.Base(f), "with_"), ".go"))
+	}
+	return ids, nil
+}
+
+func ask(in io.Reader, out io.Writer, available []string) (string, error) {
+	fmt.Fprintln(out, "The program comes without add-ons. Which ones do you want to include?")
+	r, yes := bufio.NewReader(in), []string{}
+	for _, id := range available {
+		fmt.Fprintf(out, "  %s? [y/N] ", id)
+		l, err := r.ReadString('\n')
+		if err != nil {
+			return "", err
+		}
+		if l = strings.ToLower(strings.TrimSpace(l)); l == "y" || l == "yes" {
+			yes = append(yes, id)
+		}
+	}
+	return cmp.Or(strings.Join(yes, ","), none), nil
+}
+
+func choose(text string, available []string) (ids []string, err error) {
+	if text == none || text == "" {
+		return nil, nil
+	}
+	for id := range strings.SplitSeq(text, ",") {
+		id = strings.TrimSpace(id)
+		if !slices.Contains(available, id) {
+			return nil, fmt.Errorf("there is no add-on «%s». There are: %s", id, strings.Join(available, ", "))
+		}
+		if !slices.Contains(ids, id) {
+			ids = append(ids, id)
+		}
+	}
+	return ids, nil
+}
+
+type builder struct {
+	version   string
+	tags      []string
+	work, out string
+	made      []string
+}
+
+func command(name string, args ...string) error {
+	c := exec.Command(name, args...)
+	c.Stdout, c.Stderr, c.Stdin = os.Stdout, os.Stderr, os.Stdin
+	return c.Run()
+}
+
+// build compiles without C, except for macOS, so that any system can do it for the others.
+func (b *builder) build(system, chip string) (string, error) {
+	target := filepath.Join(b.work, system+"-"+chip, "sugaar")
+	if system == "windows" {
+		target += ".exe"
+	}
+	c := exec.Command("go", "build", "-trimpath", "-tags", strings.Join(b.tags, ","), "-ldflags", "-s -w -X main.version="+b.version, "-o", target, "./cmd/sugaar")
+	c.Env = append(os.Environ(), "GOOS="+system, "GOARCH="+chip, "CGO_ENABLED=0")
+	if system == "darwin" && runtime.GOOS == "darwin" {
+		// The icon of the menu bar needs Apple's compiler.
+		if exec.Command("/usr/bin/xcrun", "--find", "clang").Run() == nil {
+			arch := map[string]string{"amd64": "x86_64", "arm64": "arm64"}[chip]
+			c.Env = append(c.Env, "CGO_ENABLED=1", "CC=/usr/bin/clang -arch "+arch, "MACOSX_DEPLOYMENT_TARGET=12.0")
+		} else {
+			fmt.Println("  without the icon in the menu bar: it needs «xcode-select --install»")
+		}
+	}
+	c.Stdout, c.Stderr = os.Stdout, os.Stderr
+	return target, c.Run()
+}
+
+// place is where an installer goes. It is noted down for the list of fingerprints.
+func (b *builder) place(ending string) string {
+	name := "sugaar-" + b.version + "-" + ending
+	if strings.HasSuffix(ending, ".exe") {
+		name = "sugaar-setup-" + b.version + "-" + ending // the program installs itself when it has this name
+	}
+	b.made = append(b.made, name)
+	fmt.Println("  " + filepath.Join(b.out, name))
+	return filepath.Join(b.out, name)
+}
+
+func (b *builder) windows() error {
+	for _, chip := range []string{"amd64", "arm64"} {
+		p, err := b.build("windows", chip)
+		if err != nil {
+			return err
+		}
+		if err := copyFile(p, b.place("windows-"+chip+".exe")); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (b *builder) linux() error {
+	for _, chip := range []string{"amd64", "arm64"} {
+		p, err := b.build("linux", chip)
+		if err != nil {
+			return err
+		}
+		if err := pack(b.place("linux-"+chip+".tar.gz"), p); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// mac makes a disk image with a program for both chips. Its tools only exist on a Mac.
+func (b *builder) mac() error {
+	if runtime.GOOS != "darwin" {
+		fmt.Println("  the one for macOS can only be made on a Mac: skipped")
+		return nil
+	}
+	both := filepath.Join(b.work, "both")
+	args := []string{"-create", "-output", both}
+	for _, chip := range []string{"amd64", "arm64"} {
+		p, err := b.build("darwin", chip)
+		if err != nil {
+			return err
+		}
+		args = append(args, p)
+	}
+	if err := command("/usr/bin/lipo", args...); err != nil {
+		return err
+	}
+	disk := filepath.Join(b.work, "disk")
+	app := filepath.Join(disk, "Sugaar.app")
+	if err := setup.Bundle(app, both, b.version); err != nil {
+		return err
+	}
+	return errors.Join(command("/usr/bin/codesign", "--force", "--sign", "-", app), // without an author
+		os.Symlink("/Applications", filepath.Join(disk, "Applications")),
+		command("/usr/bin/hdiutil", "create", "-quiet", "-ov", "-volname", "Sugaar", "-srcfolder", disk, "-format", "UDZO", b.place("macos.dmg")))
+}
+
+func copyFile(from, to string) error {
+	b, err := os.ReadFile(from)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(to, b, 0o755)
+}
+
+func pack(to, program string) error {
+	b, err := os.ReadFile(program)
+	if err != nil {
+		return err
+	}
+	f, err := os.Create(to)
+	if err != nil {
+		return err
+	}
+	z := gzip.NewWriter(f)
+	t := tar.NewWriter(z)
+	err = t.WriteHeader(&tar.Header{Name: "sugaar", Mode: 0o755, Size: int64(len(b))})
+	if err == nil {
+		_, err = t.Write(b)
+	}
+	return errors.Join(err, t.Close(), z.Close(), f.Close())
+}
+
+// sums lets whoever downloads one check that it arrived complete.
+func (b *builder) sums() error {
+	var s strings.Builder
+	for _, name := range b.made {
+		x, err := os.ReadFile(filepath.Join(b.out, name))
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(&s, "%x  %s\n", sha256.Sum256(x), name)
+	}
+	return os.WriteFile(filepath.Join(b.out, "SHA256SUMS"), []byte(s.String()), 0o644)
+}

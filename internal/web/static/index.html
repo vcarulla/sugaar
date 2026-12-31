@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="page" content="{page}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sugaar</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body class="signed-out">
+<svg hidden>
+<symbol id="i-dashboard" viewBox="0 0 24 24"><path d="M3 3H10V11H3ZM14 3H21V8H14ZM3 15H10V21H3ZM14 12H21V21H14Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-vulnerabilities" viewBox="0 0 24 24"><path d="M12 2L20 5V11Q20 18 12 22Q4 18 4 11V5ZM12 7V12M12 16V16.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-asset" viewBox="0 0 24 24"><path d="M4 3H20Q21 3 21 4V10H3V4Q3 3 4 3ZM3 14H21V20Q21 21 20 21H4Q3 21 3 20ZM6 6.5H7M6 17.5H7M14 6.5H18M14 17.5H18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-inventory" viewBox="0 0 24 24"><path d="M3 7L12 2L21 7V17L12 22L3 17ZM3 7L12 12L21 7M12 12V22M7.5 4.5L16.5 9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 4H21L14 12V19L10 21V12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 4V10H9M3.5 10A9 9 0 1 1 4 16M12 7V12L15 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-reports" viewBox="0 0 24 24"><path d="M5 2H14L19 7V22H5ZM14 2V7H19M9 17V14M12 17V10M15 17V12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-sources" viewBox="0 0 24 24"><path d="M3 6C3 1 21 1 21 6C21 11 3 11 3 6ZM3 6V18C3 23 21 23 21 18V6M3 12C3 17 21 17 21 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 4V10H15M3 20V14H9M21 10A9.4 9.4 0 0 0 4 7M3 14A9.4 9.4 0 0 0 20 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<a class="skip" href="#main" data-t>Skip to content</a>
+<header>
+  <img class="mark" src="/logo.svg" alt="SUGAAR" width="150" height="45">
+  <nav aria-label="Sections" data-t-label id="nav"></nav>
+  <div class="actions"><a id="freshness" href="#sources"></a><details id="menu"><summary id="account"></summary><div><button id="open-account" data-t>User settings</button><button id="open-settings" data-t>Sugaar settings</button><button id="logout" data-t>Sign out</button><button id="quit" data-t>Close Sugaar</button></div></details></div>
+</header>
+<div id="progress" hidden role="status"><div class="bar"><i></i></div><span></span></div>
+<main id="main" tabindex="-1"><p class="empty" data-t>Loading…</p></main>
+<dialog id="card" aria-label="Vulnerability details" data-t-label></dialog>
+<dialog id="editor" aria-label="Edit" data-t-label></dialog>
+<div id="tooltip" hidden></div>
+<div id="notice" role="alert" hidden></div>
+<script src="/i18n.js"></script>
+<script src="/base.js"></script>
+<script src="/lists.js"></script>
+<script src="/charts.js"></script>
+<script src="/forms.js"></script>
+<script src="/session.js"></script>
+<script src="/summary.js"></script>
+<script src="/vulnerabilities.js"></script>
+<script src="/decisions.js"></script>
+<script src="/hosts.js"></script>
+<script src="/agents.js"></script>
+<script src="/inventory.js"></script>
+<script src="/sources.js"></script>
+<script src="/settings.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
