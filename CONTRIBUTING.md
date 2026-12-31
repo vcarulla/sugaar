@@ -1,6 +1,7 @@
 # Contributing
 
 Thank you for looking into it. Reports of what does not work are as useful as code.
+English and Spanish are both fine.
 
 > [!IMPORTANT]
 > Never paste a real inventory, host names, addresses, enrollment codes or keys here: everything on this site is public.
@@ -27,7 +28,8 @@ go vet ./... && go test ./...
   [CHECKS.md](docs/CHECKS.md).
 - **Everything that comes from outside is checked on the server**: what is typed, imported, downloaded or reported.
 - **New dependencies need a good reason.** There are few on purpose.
-- Texts for people go inside `msg.T`, `msg.E` or `t()`. After changing one, run `SUGAAR_UPDATE=1 go test ./internal/i18n`.
+- Texts for people go inside `msg.T`, `msg.E` or `t()`. After changing one, run `SUGAAR_UPDATE=1 go test ./internal/i18n`
+  and add its Spanish in `internal/i18n/locales/es.json`. If you do not speak it, say so and someone will.
 - To change a database, add a step at the end of its list. Never edit an earlier one.
 - Changing a rule of priority needs a measurement: see [PRIORITIES.md](docs/PRIORITIES.md).
 - Messages follow [Conventional Commits](https://www.conventionalcommits.org).

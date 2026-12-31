@@ -73,5 +73,6 @@ manager. The page only answers on that same computer. To see it from another one
 
 ## Languages
 
-English, for now. Any other can be added in **Sugaar settings** > Languages, with a file: the format is in
+English is the default. Spanish comes with the program, and is added with one click in **Sugaar settings** > Languages. Any
+other can be added there with a file: the format is in
 [TRANSLATING.md](TRANSLATING.md). Each user picks theirs in **User settings**.

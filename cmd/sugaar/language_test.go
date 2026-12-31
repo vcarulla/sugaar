@@ -6,19 +6,13 @@ import (
 	"io/fs"
 	"testing"
 
-	"github.com/vcarulla/sugaar/internal/i18n"
 	"github.com/vcarulla/sugaar/internal/msg"
 )
 
-// The program only has English for now. This one stands for any other that comes with it.
-func init() {
-	i18n.BuiltIn["pt"] = i18n.Language{Code: "pt", Name: "Português", Messages: map[string]i18n.Forms{}}
-}
-
 func TestLanguage(t *testing.T) {
 	for locale, want := range map[string]string{
-		"pt_BR.UTF-8": "pt", "pt": "pt", "PT-br": "pt", "pt_PT@euro": "pt", "pt-419": "pt", "pt-Latn-BR": "pt",
-		"en_US.UTF-8": "en", "C": "en", "C.UTF-8": "en", "POSIX": "en", "xx_XX": "en", "": "en", "../pt": "en", "português": "en",
+		"es_AR.UTF-8": "es", "es": "es", "ES-ar": "es", "es_ES@euro": "es", "es-419": "es", "es-Latn-AR": "es",
+		"en_US.UTF-8": "en", "C": "en", "C.UTF-8": "en", "POSIX": "en", "xx_XX": "en", "": "en", "../es": "en", "español": "en",
 	} {
 		if s := builtIn(locale); s != want {
 			t.Errorf("%q: %q, expected %q", locale, s, want)
@@ -29,11 +23,11 @@ func TestLanguage(t *testing.T) {
 		system string
 		want   string
 	}{
-		{map[string]string{"SUGAAR_LANG": "pt", "LC_ALL": "en_US.UTF-8"}, "", "pt"},
-		{map[string]string{"LC_ALL": "C", "LANG": "pt_BR.UTF-8"}, "pt-BR", "en"},
-		{map[string]string{"LC_MESSAGES": "pt_BR", "LANG": "en_US"}, "", "pt"},
-		{map[string]string{"LANG": "pt_BR.UTF-8"}, "en-US", "pt"},
-		{nil, "pt-BR", "pt"},
+		{map[string]string{"SUGAAR_LANG": "es", "LC_ALL": "en_US.UTF-8"}, "", "es"},
+		{map[string]string{"LC_ALL": "C", "LANG": "es_AR.UTF-8"}, "es-AR", "en"},
+		{map[string]string{"LC_MESSAGES": "es_AR", "LANG": "en_US"}, "", "es"},
+		{map[string]string{"LANG": "es_AR.UTF-8"}, "en-US", "es"},
+		{nil, "es-AR", "es"},
 		{nil, "", "en"},
 	} {
 		if s := detect(func(k string) string { return c.env[k] }, func() string { return c.system }); s != c.want {

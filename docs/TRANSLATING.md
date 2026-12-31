@@ -45,8 +45,8 @@ object with the forms your language uses, named as in
 
 They live in `internal/i18n/locales/<code>.json`, with this same format, and are part of the program. Except for English, someone has to add them in
 Sugaar settings > Languages before the page offers them. English has no
-translations: `en.json` is the list of all the texts. For now it is the only one. A test checks that any
-other built-in language is complete, so a new text in the code also needs its translations.
+translations: `en.json` is the list of all the texts. A test checks that Spanish is
+complete, so a new text in the code also needs its Spanish.
 
 To propose a new built-in language, add its file to that folder and run `go test ./...`. The command line only has these
 languages, and only tells `one` from `other`: a language with more forms also needs a change in `internal/i18n/i18n.go`.

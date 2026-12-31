@@ -31,7 +31,7 @@ import (
 
 var version = "dev" // set by the build
 
-const langHelp = "language of the messages, such as en or fr (default: the one of the system)"
+const langHelp = "language of the messages, such as en or es (default: the one of the system)"
 
 type command struct {
 	name string // what is typed

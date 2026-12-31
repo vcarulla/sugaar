@@ -1,5 +1,7 @@
 # Frequently asked questions
 
+[Leer en español](FAQ.es.md)
+
 It grows with the questions that come up while using Sugaar.
 
 ## Getting started
@@ -311,11 +313,6 @@ It appears anyway: each decision is for a single vulnerability.
 No. When Sugaar reads the host again and sees the new version, the vulnerability disappears by itself. If the host was added by
 hand, you have to change the version in Inventory.
 
-**What happened to the decisions I entered before this change?**
-They are kept. Those that covered several hosts with similar names were split into one per host. If the vulnerability is already
-exploited or the host is exposed to the internet, they ask for a review, because there is no record that this was known when
-deciding.
-
 ## Sources
 
 **How do I know the sources are good?**
@@ -447,7 +444,8 @@ not exist in KEV does not delete the vulnerability: it stays as exploited, with 
 ## Languages
 
 **Which languages does Sugaar have?**
-English, for now. Any other can be added in Sugaar settings > Languages, with a file. Each user picks theirs in User settings, in the menu with their name, or "Same as the browser".
+English, which is the default. Spanish also comes with the program, and is added with one click in Sugaar settings >
+Languages. Each user picks theirs in User settings, in the menu with their name, or "Same as the browser".
 
 **Can I add another language?**
 Yes, in Sugaar settings > Languages. Download the template, which is a JSON file with every English text, write the translations and upload it.
@@ -461,8 +459,8 @@ why.
 No: it only has texts, and nothing in it is run.
 
 **What about the terminal?**
-Commands use the language of the system, or the one you ask for with `--lang`. Only the built-in languages are there, which for
-now is English.
+Commands use the language of the system, or the one you ask for with `--lang`. Only the built-in languages are there: English and
+Spanish.
 
 ## Privacy
 

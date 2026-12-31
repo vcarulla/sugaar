@@ -11,6 +11,8 @@
 <img src="https://img.shields.io/badge/runs%20on-Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-0A5A4F" alt="Runs on Windows, Linux and macOS">
 </p>
 
+<p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
+
 <p align="center">
 <a href="#install">Install</a> ·
 <a href="#how-it-decides">How it decides</a> ·

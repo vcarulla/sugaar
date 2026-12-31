@@ -9,13 +9,6 @@ import (
 	"github.com/vcarulla/sugaar/internal/i18n"
 )
 
-// The program only has English for now. This one stands for any other that comes with it.
-func init() {
-	i18n.BuiltIn["pt"] = i18n.Language{Code: "pt", Name: "Português", Messages: map[string]i18n.Forms{
-		"Unknown action.": {"other": "Ação desconhecida."}, "Vulnerabilities": {"other": "Vulnerabilidades"},
-	}}
-}
-
 func (c *client) languages() (list []languageInfo) {
 	c.t.Helper()
 	r, err := c.http.Get("http://" + c.s.hosts[0] + "/api/languages")
@@ -40,25 +33,25 @@ func TestLanguages(t *testing.T) {
 	if l := x.languages(); len(l) != 1 || l[0].Code != "en" || l[0].Custom || l[0].Translated != l[0].Total {
 		t.Fatal(l)
 	}
-	x.expect(404, "GET", "/api/languages/pt", "") // it comes with the program, but nobody added it
+	x.expect(404, "GET", "/api/languages/es", "") // it comes with the program, but nobody added it
 	c.enrolled()
-	if xs := c.expect(200, "GET", "/api/state", "")["settings"].(map[string]any)["languages"].([]any); len(xs) != 1 || xs[0].(map[string]any)["code"] != "pt" {
+	if xs := c.expect(200, "GET", "/api/state", "")["settings"].(map[string]any)["languages"].([]any); len(xs) != 1 || xs[0].(map[string]any)["code"] != "es" {
 		t.Fatal(xs)
 	}
-	c.expect(400, "POST", "/api/language", `{"code":"pt"}`)
-	for _, code := range []string{"en", "fr", "", "../pt", "pt' OR '1'='1"} {
+	c.expect(400, "POST", "/api/language", `{"code":"es"}`)
+	for _, code := range []string{"en", "fr", "", "../es", "es' OR '1'='1"} {
 		b, _ := json.Marshal(map[string]string{"code": code})
 		c.expect(400, "POST", "/api/languages/include", string(b))
 	}
-	c.expect(200, "POST", "/api/languages/include", `{"code":"pt"}`)
-	c.expect(400, "POST", "/api/languages/include", `{"code":"pt"}`)
+	c.expect(200, "POST", "/api/languages/include", `{"code":"es"}`)
+	c.expect(400, "POST", "/api/languages/include", `{"code":"es"}`)
 	if xs := c.expect(200, "GET", "/api/state", "")["settings"].(map[string]any)["languages"].([]any); len(xs) != 0 {
 		t.Fatal(xs)
 	}
-	if d := x.expect(200, "GET", "/api/languages/pt", ""); d["name"] != "Português" || d["messages"].(map[string]any)["Unknown action."] != "Ação desconhecida." {
+	if d := x.expect(200, "GET", "/api/languages/es", ""); d["name"] != "Español" || d["messages"].(map[string]any)["Unknown action."] != "Acción desconocida." {
 		t.Fatal(d["name"])
 	}
-	for _, p := range []string{"xx", "..%2f..%2fpt", "pt.json", "%00"} {
+	for _, p := range []string{"xx", "..%2f..%2fes", "es.json", "%00"} {
 		x.expect(404, "GET", "/api/languages/"+p, "")
 	}
 	if d := c.expect(200, "GET", "/api/languages/template", ""); len(d["messages"].(map[string]any)) != len(i18n.IDs) {
@@ -93,16 +86,16 @@ func TestLanguages(t *testing.T) {
 		t.Fatal(err)
 	}
 	x.token = x.expect(200, "POST", "/api/login", `{"user":"eva","password":"`+testPassword+`"}`)["token"].(string)
-	x.expect(200, "POST", "/api/language", `{"code":"pt"}`)
-	if a, b := c.expect(200, "GET", "/api/state", "")["language"], x.expect(200, "GET", "/api/state", "")["language"]; a != "fr" || b != "pt" {
+	x.expect(200, "POST", "/api/language", `{"code":"es"}`)
+	if a, b := c.expect(200, "GET", "/api/state", "")["language"], x.expect(200, "GET", "/api/state", "")["language"]; a != "fr" || b != "es" {
 		t.Error(a, b)
 	}
 
 	// One with the code of a built-in language is used instead of it. Removing it takes the language away.
-	c.expect(200, "POST", "/api/languages", file("pt", "Português (nosso)", `"Unknown action.":"Quê?"`))
+	c.expect(200, "POST", "/api/languages", file("es", "Español (nuestro)", `"Unknown action.":"¿Qué?"`))
 	n := 0
 	for _, l := range c.languages() {
-		if l.Code == "pt" {
+		if l.Code == "es" {
 			n++
 			if !l.Custom || l.Translated != 1 {
 				t.Error(l)
@@ -110,9 +103,9 @@ func TestLanguages(t *testing.T) {
 		}
 	}
 	if n != 1 {
-		t.Error("Portuguese is listed", n, "times")
+		t.Error("Spanish is listed", n, "times")
 	}
-	c.expect(200, "POST", "/api/languages/remove", `{"code":"pt"}`)
+	c.expect(200, "POST", "/api/languages/remove", `{"code":"es"}`)
 	c.expect(200, "POST", "/api/languages/remove", `{"code":"fr"}`)
 	c.expect(400, "POST", "/api/languages/remove", `{"code":"fr"}`)
 	if a, b := c.expect(200, "GET", "/api/state", "")["language"], x.expect(200, "GET", "/api/state", "")["language"]; a != "" || b != "" {

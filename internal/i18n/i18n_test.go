@@ -81,7 +81,7 @@ func findTexts(t *testing.T) []string {
 	return slices.Sorted(maps.Keys(ids))
 }
 
-// en.json is the list of every text, and the built-in languages have to be complete. After changing a text:
+// en.json is the list of every text, and Spanish has to be complete. After changing a text:
 //
 //	SUGAAR_UPDATE=1 go test ./internal/i18n
 func TestLanguagesAreComplete(t *testing.T) {
@@ -176,9 +176,10 @@ func TestRead(t *testing.T) {
 }
 
 func TestIn(t *testing.T) {
-	BuiltIn["pt"] = Language{Code: "pt", Name: "Português", Messages: map[string]Forms{"{n} row|{n} rows": {"one": "{n} linha", "other": "{n} linhas"}}}
-	defer delete(BuiltIn, "pt")
-	for code, want := range map[string]string{"pt": "3 linhas", "pt-BR": "3 linhas", "fr": "3 rows", "": "3 rows"} {
+	if len(BuiltIn["es"].Messages) == 0 {
+		t.Fatal("Spanish is missing")
+	}
+	for code, want := range map[string]string{"es": "3 filas", "es-AR": "3 filas", "fr": "3 rows", "": "3 rows"} {
 		if s := msg.T("{n} row|{n} rows", "n", 3).In(In(code)); s != want {
 			t.Error(code, s)
 		}

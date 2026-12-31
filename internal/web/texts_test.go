@@ -33,7 +33,7 @@ var withText = map[string]string{
 	"local/save":            `{"host":"","environment":"","skip":["x"]}`, // no name: it does not read this computer
 	"password":              `{"current":"bad_one","new":"another long password"}`,
 	"sources/custom/remove": `{"id":99}`,
-	"language":              `{"code":"pt"}`,
+	"language":              `{"code":"es"}`,
 	"languages":             `{"text":"x"}`,
 	"languages/include":     `{"code":"xx"}`,
 	"languages/remove":      `{"code":"xx"}`,

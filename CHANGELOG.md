@@ -12,4 +12,5 @@ First public version.
 - Priorities P1 to P5, each with its deadline and its reason.
 - Decisions with an expiry date, changes over time and a log that can be exported.
 - Sources of your own, in CSV or CSAF 2.0.
+- In English and Spanish, and any other language can be added.
 - Encrypted data, and installers for the three systems.

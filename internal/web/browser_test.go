@@ -358,20 +358,20 @@ func TestInTheBrowser(t *testing.T) {
 		p.until(`document.documentElement.dataset.theme === "dark"`)
 		p.section("settings")
 		p.click(`[data-setting="languages"]`)
-		p.click(`#editor [data-include="pt"]`)
+		p.click(`#editor [data-include="es"]`)
 		p.shows("#y-done", "Language added.")
 		p.click("#editor .primary[data-close]")
 		p.closed()
 		p.section("account")
 		p.click(`[data-setting="language"]`)
-		p.choose("#y-code", "pt")
+		p.choose("#y-code", "es")
 		p.click("#editor .primary")
 		p.closed()
 		p.shows("#nav", "Vulnerabilidades")
 		// It is still there on the next visit.
 		p.open("/")
 		p.shows("#nav", "Vulnerabilidades")
-		p.until(`document.documentElement.dataset.theme === "dark" && document.documentElement.lang === "pt"`)
+		p.until(`document.documentElement.dataset.theme === "dark" && document.documentElement.lang === "es"`)
 	})
 
 	// It was never shown: the page read another name than the one the program sent.
