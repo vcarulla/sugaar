@@ -48,6 +48,8 @@ Only the latest version gets fixes. This is a project kept by one person, withou
   files, and the other lists are downloaded without checking a checksum or a signature.
 - **A computer that is on and taken over**: whoever controls the user's account can read the key from the key store and the
   memory of the program. Encryption helps against the theft of the disk or of a copy.
+- **Folders chosen by hand on Windows**: with `--data` or `--key-file`, the files get the permissions of the folder they are
+  in, and Sugaar does not check them. Choose one that only you can open. The usual folder already is.
 - **Tampering**: encryption hides the data, but does not detect whether someone modified the file.
 - **The network**: it does not use HTTPS because nothing leaves the computer. Do not publish it behind a proxy.
 - **`agent install --docker`** adds the service to the docker group, which is equivalent to administrator. The agent only
