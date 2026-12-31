@@ -171,3 +171,6 @@ It also stands for *System for Unified Gathering and Analysis of Asset Risks*.
 
 [AGPL-3.0](LICENSE). You can use, study, change and share it. If you change it and let others use it, also over a network,
 you have to offer them your code. The libraries it includes keep [their own licenses](THIRD_PARTY.md).
+
+The code is free; the name, the logo and the landscape are not part of that license. What you can do with them is in
+[BRAND.md](BRAND.md).

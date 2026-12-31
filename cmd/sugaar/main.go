@@ -119,7 +119,7 @@ func run(ctx context.Context) error {
 	flag.Parse()
 	typed := strings.Join(flag.Args(), " ")
 	if typed == "licenses" {
-		fmt.Print(sugaar.License, "\n", sugaar.ThirdParty)
+		fmt.Print(sugaar.License, "\n", sugaar.Brand, "\n", sugaar.ThirdParty)
 		return nil
 	}
 	if typed == "version" {
