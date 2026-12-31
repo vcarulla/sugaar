@@ -41,7 +41,8 @@ func openBrowser(t *testing.T) context.Context {
 	}
 	options := []chromedp.ExecAllocatorOption{chromedp.WindowSize(1280, 900), chromedp.Flag("accept-lang", "en")}
 	if os.Getenv("CI") != "" {
-		options = append(options, chromedp.NoSandbox) // the machines of the CI do not allow it
+		// The machines of the CI do not allow the sandbox, and the first start may take more than half a minute.
+		options = append(options, chromedp.NoSandbox, chromedp.StartTimeout(2*time.Minute))
 	}
 	ctx, end := chromedp.NewContext(context.Background(), chromedp.WithAllocatorOptions(options...))
 	t.Cleanup(end)
