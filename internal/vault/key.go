@@ -99,9 +99,12 @@ func (r Keyring) Save(k string) error {
 	if r.File == "" {
 		return keyring.Set(service, r.account, k)
 	}
-	f, err := os.OpenFile(r.File, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	f, err := createPrivate(r.File)
 	if err != nil {
 		return err
+	}
+	if err := ownerOnly(r.File); err != nil { // some disks, such as USB ones, do not keep permissions
+		return errors.Join(err, f.Close(), os.Remove(r.File))
 	}
 	if _, err := f.WriteString(k + "\n"); err != nil {
 		return errors.Join(err, f.Close())
@@ -113,18 +116,4 @@ func newKey() string {
 	b := make([]byte, 64) // AES-256-XTS uses two 256-bit keys
 	_, _ = rand.Read(b)   // never fails: the program stops if there is no randomness
 	return hex.EncodeToString(b)
-}
-
-func ownerOnly(path string) error {
-	if runtime.GOOS == "windows" {
-		return nil // Windows permissions do not show in the file mode
-	}
-	i, err := os.Stat(path)
-	if err != nil {
-		return err
-	}
-	if i.Mode().Perm()&0o077 != 0 {
-		return msg.E("Other users can read {path}. Run: chmod 600", "path", path)
-	}
-	return nil
 }

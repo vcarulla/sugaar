@@ -2,7 +2,30 @@
 
 package vault
 
-import "syscall"
+import (
+	"os"
+	"syscall"
 
-// onlyForOwner keeps other users from reading anything this program creates.
-func onlyForOwner() { syscall.Umask(0o077) }
+	"github.com/vcarulla/sugaar/internal/msg"
+)
+
+// createFolder also keeps other users from reading anything this program creates afterwards.
+func createFolder(path string) error {
+	syscall.Umask(0o077)
+	return os.MkdirAll(path, 0o700)
+}
+
+func createPrivate(path string) (*os.File, error) {
+	return os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+}
+
+func ownerOnly(path string) error {
+	i, err := os.Stat(path)
+	if err != nil {
+		return err
+	}
+	if i.Mode().Perm()&0o077 != 0 {
+		return msg.E("Other users can read {path}. Run: chmod 600", "path", path)
+	}
+	return nil
+}

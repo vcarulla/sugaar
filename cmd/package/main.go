@@ -37,7 +37,7 @@ func main() {
 }
 
 func run() error {
-	version := flag.String("version", "0.1.0", "version of the program")
+	version := flag.String("version", "0.1.1", "version of the program")
 	chosen := flag.String("addons", "", "add-ons to include, separated by commas, or «none» (default: it asks)")
 	systems := flag.String("systems", "darwin,linux,windows", "systems to build for")
 	here := flag.Bool("here", false, "build it only for this computer and install it")

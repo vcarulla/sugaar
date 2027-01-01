@@ -169,8 +169,7 @@ func (b *Vault) ListWrites() int64 { return b.Sources.writes.Load() }
 
 // Open creates the database and its key the first time.
 func Open(ctx context.Context, folder string, keys Keyring) (*Vault, error) {
-	onlyForOwner()
-	if err := os.MkdirAll(folder, 0o700); err != nil {
+	if err := createFolder(folder); err != nil {
 		return nil, err
 	}
 	path := filepath.Join(folder, "sugaar.db")
