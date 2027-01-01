@@ -255,6 +255,11 @@ There are four questions about the vulnerability and one about the host:
 The importance you give the host moves it up or down one step. What is already exploited never goes down. The exact table, how
 it was measured and where it departs from CISA are in [PRIORITIES.md](PRIORITIES.md).
 
+**Does it use artificial intelligence?**
+No. It decides with fixed rules: the same data always gives the same result, and each priority says its reason. It does not ask
+any chatbot or send your data to an AI. One of the public figures it reads, EPSS, does come from a machine learning model, made
+by FIRST. The program was written with the help of an AI, but does not carry one inside.
+
 **Is it the best method there is?**
 Nobody can claim that. We compared it with others on 142 vulnerabilities that began to be exploited between July 2025 and
 December 2026. By reviewing 12% of the vulnerabilities, it found 45% of those. Sorting by CVSS, with the same work, 31%.

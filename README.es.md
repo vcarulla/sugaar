@@ -26,7 +26,9 @@ instalado, lo compara con las listas públicas y le pone a cada vulnerabilidad u
 30, 60 o la próxima actualización.
 
 Es un solo programa y no hay que instalar nada más. No usa la nube ni te pide abrir una cuenta, y tu inventario queda
-cifrado en tu computadora.
+cifrado en tu computadora. Tampoco usa inteligencia artificial: decide con [reglas fijas](#cómo-decide), que con los mismos
+datos dan siempre el mismo resultado. Cómo se eligieron y qué tan bien funcionan está en el
+[informe técnico](docs/paper/paper.pdf) (en inglés).
 
 <p align="center"><img src="docs/img/es/demo.webp" alt="Del resumen a las vulnerabilidades que ya se explotan, una de ellas en detalle, y qué hacer en un equipo" width="820"></p>
 
@@ -153,6 +155,7 @@ vulnerabilidad.
 
 SUGAAR es *vibe coding*. [Victor Carulla](https://github.com/vcarulla) decidió qué tenía que hacer, lo probó y lo
 cuestionó; [Claude](https://claude.com/product/claude-code), de Anthropic, escribió el código, las pruebas y los documentos.
+La IA ayudó a hacer el programa, pero no forma parte de él: cuando lo usás, no hay ninguna.
 
 Hay buenos motivos para desconfiar de eso en una herramienta de seguridad, así que no nos creas de palabra:
 

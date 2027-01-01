@@ -27,7 +27,9 @@ installed, compares it with the public lists, and gives each vulnerability a **d
 60, or the next update.
 
 It is one program, with nothing else to install. There is no cloud and no account to create, and your inventory stays
-encrypted on your computer.
+encrypted on your computer. It does not use artificial intelligence either: it decides with [fixed rules](#how-it-decides), which
+always give the same result for the same data. How they were chosen and how well they work is in the
+[technical report](docs/paper/paper.pdf).
 
 <p align="center"><img src="docs/img/demo.webp" alt="From the summary to the vulnerabilities already being exploited, one of them in detail, and what to do on a host" width="820"></p>
 
@@ -152,6 +154,7 @@ vulnerability in private.
 
 SUGAAR is *vibe coded*. [Victor Carulla](https://github.com/vcarulla) decided what it had to do, tried it and questioned it;
 [Claude](https://claude.com/product/claude-code), by Anthropic, wrote the code, the tests and the documents.
+The AI helped to make the program, but is not part of it: when you use it, there is none.
 
 You have good reasons to be wary of that in a security tool, so do not take our word for it:
 

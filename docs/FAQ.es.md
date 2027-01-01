@@ -256,6 +256,11 @@ suman EPSS. Se hacen cuatro preguntas sobre la falla y una sobre el equipo:
 La importancia que le des al equipo sube o baja un escalón. Lo que ya se explota nunca baja. La tabla exacta, cómo se
 midió y en qué se aparta de CISA están en [PRIORITIES.md](PRIORITIES.md) (en inglés).
 
+**¿Usa inteligencia artificial?**
+No. Decide con reglas fijas: con los mismos datos da siempre el mismo resultado, y cada prioridad dice su motivo. No consulta a
+ningún chatbot ni le manda tus datos a una IA. Uno de los datos públicos que lee, EPSS, sí sale de un modelo de aprendizaje
+automático, que hace FIRST. El programa se escribió con ayuda de una IA, pero no la lleva adentro.
+
 **¿Es el mejor método que existe?**
 Nadie puede asegurar eso. Lo comparamos con otros sobre 142 fallas que se empezaron a explotar entre julio de 2025 y
 diciembre de 2026. Revisando el 12 % de las fallas, encontró el 45 % de esas. Ordenando por CVSS, con el mismo
