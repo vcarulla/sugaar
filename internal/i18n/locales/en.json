@@ -517,7 +517,7 @@
  "Optional. Until you add one, nothing of it runs.",
  "Options:",
  "Other programs",
- "Other users can read {path}. In its Properties > Security, leave only your user.",
+ "Other users can open {path}. In its Properties > Security, leave only your user.",
  "Other users can read {path}. Run: chmod 600",
  "Other…",
  "Out of scope",

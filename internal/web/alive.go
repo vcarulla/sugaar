@@ -13,6 +13,8 @@ import (
 	"path/filepath"
 	"strconv"
 	"time"
+
+	"github.com/vcarulla/sugaar/internal/vault"
 )
 
 // Another user of the computer could take the port and show a false page that asks for the password. So the
@@ -37,7 +39,7 @@ func (s *Server) Recognizable(dir string) (remove func(), err error) {
 	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
 		return nil, err
 	}
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	f, err := vault.CreatePrivate(path)
 	if err != nil {
 		return nil, err
 	}

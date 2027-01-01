@@ -99,7 +99,7 @@ func (r Keyring) Save(k string) error {
 	if r.File == "" {
 		return keyring.Set(service, r.account, k)
 	}
-	f, err := createPrivate(r.File)
+	f, err := CreatePrivate(r.File)
 	if err != nil {
 		return err
 	}

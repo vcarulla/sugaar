@@ -17,6 +17,7 @@ import (
 	"github.com/vcarulla/sugaar/internal/msg"
 	"github.com/vcarulla/sugaar/internal/setup"
 	"github.com/vcarulla/sugaar/internal/tray"
+	"github.com/vcarulla/sugaar/internal/vault"
 	"github.com/vcarulla/sugaar/internal/web"
 )
 
@@ -58,7 +59,7 @@ func leaveFirstTime(ctx context.Context, dir string, s *web.Server) (remove func
 		return func() {}, nil
 	}
 	remove = func() { _ = os.Remove(path) }
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	f, err := vault.CreatePrivate(path)
 	if err != nil {
 		return func() {}, err
 	}
@@ -92,7 +93,7 @@ func launch(ctx context.Context, dir string, port int, quiet bool, options []str
 	if web.Alive(ctx, dir, port) {
 		return show()
 	}
-	if err := os.MkdirAll(dir, 0o700); err != nil {
+	if err := vault.CreateFolder(dir); err != nil {
 		return err
 	}
 	own, err := os.Executable()

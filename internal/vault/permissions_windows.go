@@ -32,8 +32,9 @@ func private(flags string) (*windows.SecurityAttributes, error) {
 	return sa, nil
 }
 
-// createFolder leaves the permissions of an existing folder as they are: they are its owner's choice.
-func createFolder(path string) error {
+// CreateFolder creates the data folder, if it is missing, only for this user. An existing one keeps its
+// permissions: they are its owner's choice.
+func CreateFolder(path string) error {
 	if i, err := os.Stat(path); err == nil && i.IsDir() {
 		return nil
 	}
@@ -54,8 +55,9 @@ func createFolder(path string) error {
 	return nil
 }
 
-// createPrivate sets the permissions while creating the file: there is no moment in which others can open it.
-func createPrivate(path string) (*os.File, error) {
+// CreatePrivate creates a file that only this user can open. It must not exist. It sets the
+// permissions while creating the file: there is no moment in which others can open it.
+func CreatePrivate(path string) (*os.File, error) {
 	sa, err := private("")
 	if err != nil {
 		return nil, err
@@ -71,33 +73,37 @@ func createPrivate(path string) (*os.File, error) {
 	return os.NewFile(uintptr(h), path), nil
 }
 
-// ownerOnly rejects a file that someone else could read, or whose permissions they could change.
+// ownerOnly rejects a file that belongs to someone else, or that gives others any permission.
 func ownerOnly(path string) error {
 	u, err := windows.GetCurrentProcessToken().GetTokenUser()
 	if err != nil {
 		return err
 	}
-	sd, err := windows.GetNamedSecurityInfo(path, windows.SE_FILE_OBJECT, windows.DACL_SECURITY_INFORMATION)
+	sd, err := windows.GetNamedSecurityInfo(path, windows.SE_FILE_OBJECT, windows.OWNER_SECURITY_INFORMATION|windows.DACL_SECURITY_INFORMATION)
 	if err != nil {
 		return err
 	}
-	open := msg.E("Other users can read {path}. In its Properties > Security, leave only your user.", "path", path)
+	trusted := func(who *windows.SID) bool {
+		return who != nil && (who.Equals(u.User.Sid) || who.IsWellKnown(windows.WinLocalSystemSid) ||
+			who.IsWellKnown(windows.WinBuiltinAdministratorsSid))
+	}
+	open := msg.E("Other users can open {path}. In its Properties > Security, leave only your user.", "path", path)
+	if owner, _, err := sd.Owner(); err != nil || !trusted(owner) { // the owner can always change the permissions
+		return open
+	}
 	list, _, err := sd.DACL()
 	if err != nil || list == nil { // without a list, everyone gets in
 		return open
 	}
-	const reads = windows.FILE_READ_DATA | windows.GENERIC_READ | windows.GENERIC_ALL | windows.WRITE_DAC | windows.WRITE_OWNER
 	for i := range uint32(list.AceCount) {
 		var a *windows.ACCESS_ALLOWED_ACE
 		if err := windows.GetAce(list, i, &a); err != nil {
 			return err
 		}
-		if a.Header.AceType == windows.ACCESS_DENIED_ACE_TYPE || a.Header.AceFlags&windows.INHERIT_ONLY_ACE != 0 || a.Mask&reads == 0 {
+		if a.Header.AceType == windows.ACCESS_DENIED_ACE_TYPE || a.Header.AceFlags&windows.INHERIT_ONLY_ACE != 0 {
 			continue
 		}
-		who := (*windows.SID)(unsafe.Pointer(&a.SidStart))
-		if a.Header.AceType != windows.ACCESS_ALLOWED_ACE_TYPE || !who.Equals(u.User.Sid) &&
-			!who.IsWellKnown(windows.WinLocalSystemSid) && !who.IsWellKnown(windows.WinBuiltinAdministratorsSid) {
+		if a.Header.AceType != windows.ACCESS_ALLOWED_ACE_TYPE || !trusted((*windows.SID)(unsafe.Pointer(&a.SidStart))) {
 			return open
 		}
 	}

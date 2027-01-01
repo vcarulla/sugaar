@@ -586,7 +586,7 @@
   "Optional. Until you add one, nothing of it runs.": "Son opcionales. Hasta que agregues uno, no corre nada de él.",
   "Options:": "Opciones:",
   "Other programs": "Otros programas",
-  "Other users can read {path}. In its Properties > Security, leave only your user.": "Otros usuarios pueden leer {path}. En sus Propiedades > Seguridad, dejá solo a tu usuario.",
+  "Other users can open {path}. In its Properties > Security, leave only your user.": "Otros usuarios pueden abrir {path}. En sus Propiedades > Seguridad, dejá solo a tu usuario.",
   "Other users can read {path}. Run: chmod 600": "Otros usuarios pueden leer {path}. Corré: chmod 600",
   "Other…": "Otro…",
   "Out of scope": "Fuera de alcance",

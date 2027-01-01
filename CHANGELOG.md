@@ -3,9 +3,9 @@
 The format follows [Keep a Changelog](https://keepachangelog.com), and the versions, [Semantic Versioning](https://semver.org).
 While it is 0.x, anything can change.
 
-## [0.1.1]
+## [0.1.2]
 
-First public version. 0.1.0 was only a draft.
+First public version. The earlier ones were only drafts.
 
 - Inventory of the computer where it runs, of others with an agent (Linux, Windows and macOS), by hand and by CSV.
 - Vulnerabilities from NVD, KEV and EPSS; patches of Ubuntu, Debian and Windows; end of support.

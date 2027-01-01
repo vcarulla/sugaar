@@ -9,13 +9,15 @@ import (
 	"github.com/vcarulla/sugaar/internal/msg"
 )
 
-// createFolder also keeps other users from reading anything this program creates afterwards.
-func createFolder(path string) error {
+// CreateFolder creates the data folder, if it is missing, only for this user. It also keeps other
+// users from reading anything this program creates afterwards.
+func CreateFolder(path string) error {
 	syscall.Umask(0o077)
 	return os.MkdirAll(path, 0o700)
 }
 
-func createPrivate(path string) (*os.File, error) {
+// CreatePrivate creates a file that only this user can open. It must not exist.
+func CreatePrivate(path string) (*os.File, error) {
 	return os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 }
 

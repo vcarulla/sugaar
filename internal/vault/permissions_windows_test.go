@@ -8,14 +8,14 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// letIn gives everyone permission to read, without touching the rest.
-func letIn(t *testing.T, path, flags string) {
+// letIn leaves this user with everything, and everyone else with what it says.
+func letIn(t *testing.T, path, flags, rights string) {
 	t.Helper()
 	u, err := windows.GetCurrentProcessToken().GetTokenUser()
 	if err != nil {
 		t.Fatal(err)
 	}
-	sd, err := windows.SecurityDescriptorFromString("D:P(A;" + flags + ";FA;;;" + u.User.Sid.String() + ")(A;" + flags + ";FR;;;WD)")
+	sd, err := windows.SecurityDescriptorFromString("D:P(A;" + flags + ";FA;;;" + u.User.Sid.String() + ")(A;" + flags + ";" + rights + ";;;WD)")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,7 +31,7 @@ func letIn(t *testing.T, path, flags string) {
 
 func TestPrivateInsideAnOpenFolder(t *testing.T) {
 	dir := t.TempDir()
-	letIn(t, dir, "OICI")
+	letIn(t, dir, "OICI", "FR")
 
 	plain := filepath.Join(dir, "plain")
 	if err := os.WriteFile(plain, []byte("x"), 0o600); err != nil {
@@ -48,13 +48,15 @@ func TestPrivateInsideAnOpenFolder(t *testing.T) {
 	if _, err := keys.Read(); err != nil {
 		t.Error("a key just created should be private:", err)
 	}
-	letIn(t, keys.File, "")
-	if _, err := keys.Read(); err == nil {
-		t.Error("accepted a key that others can read")
+	for _, rights := range []string{"FR", "FW", "SD", "WD"} { // read, write, delete, change the permissions
+		letIn(t, keys.File, "", rights)
+		if _, err := keys.Read(); err == nil {
+			t.Error("accepted a key with permissions for others:", rights)
+		}
 	}
 
 	data := filepath.Join(dir, "new", "data")
-	if err := createFolder(data); err != nil {
+	if err := CreateFolder(data); err != nil {
 		t.Fatal(err)
 	}
 	inside := filepath.Join(data, "sugaar.db")
@@ -64,7 +66,7 @@ func TestPrivateInsideAnOpenFolder(t *testing.T) {
 	if err := ownerOnly(inside); err != nil {
 		t.Error("what is created in the data folder should be private:", err)
 	}
-	if err := createFolder(data); err != nil {
+	if err := CreateFolder(data); err != nil {
 		t.Error("an existing folder is fine:", err)
 	}
 }

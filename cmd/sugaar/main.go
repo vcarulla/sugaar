@@ -4,6 +4,7 @@ package main
 import (
 	"bufio"
 	"context"
+	"crypto/rand"
 	"errors"
 	"flag"
 	"fmt"
@@ -251,7 +252,7 @@ func withoutCode(folder, webURL string) (target string, remove func(), err error
 	if code == "" || runtime.GOOS == "linux" {
 		return public, remove, nil
 	}
-	f, err := os.CreateTemp(folder, "open-*.html") // created with 0600 permissions
+	f, err := vault.CreatePrivate(filepath.Join(folder, "open-"+rand.Text()+".html"))
 	if err != nil {
 		return "", remove, err
 	}

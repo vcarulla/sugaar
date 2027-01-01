@@ -50,7 +50,7 @@ Only the latest version gets fixes. This is a project kept by one person, withou
   memory of the program. Encryption helps against the theft of the disk or of a copy.
 - **Folders chosen by hand on Windows**: a folder that already exists keeps its permissions, and the data inside gets them
   too. It is encrypted, but choose one that only you can open. The key file is always created private, and is rejected if
-  others can read it.
+  others can open it.
 - **Tampering**: encryption hides the data, but does not detect whether someone modified the file.
 - **The network**: it does not use HTTPS because nothing leaves the computer. Do not publish it behind a proxy.
 - **`agent install --docker`** adds the service to the docker group, which is equivalent to administrator. The agent only
