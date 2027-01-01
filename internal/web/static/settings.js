@@ -11,6 +11,7 @@ function scheduleText(which) {
   if (x.mode === "days") return t("Every day at {times}|Every {n} days at {times}", { n: x.every, times });
   return t("Only when you ask");
 }
+const NEWS = { none: m("Never tell me"), important: m("Only big changes and security fixes"), all: m("Tell me about all of them") };
 const rowsText = (n) => (n ? num(n) : txt("All"));
 const minutes = (n) => (n < 60 ? txt("{n} minute|{n} minutes", { n }) : txt("{n} hour|{n} hours", { n: n / 60 }));
 const months = (n) => txt("{n} month|{n} months", { n });
@@ -41,6 +42,7 @@ ${local ? settingRow(t("Check this computer"), scheduleText("review"), change, "
 ${s.startup === null ? "" : settingRow(t("Open when this computer starts"), s.startup ? t("Yes, when you sign in to the computer.") : t("No"), s.startup ? t("Turn off") : t("Turn on"), "startup", t("It opens without showing the browser, to update the lists and receive reports."))}
 ${settingRow(t("Sign out without use"), t("After {time}", { time: minutes(s.idle) }), change, "use")}
 ${settingRow(t("Expiry proposed for decisions"), esc(months(s.expiry)), change, "use")}
+${settingRow(t("New versions of Sugaar"), labelText(NEWS, s.news), change, "news", s.updates.mode !== "manual" ? t("Once a day it asks GitHub which one is the last. It only tells you: nothing is installed on its own.") : t("It is not looked for, because the public lists are only updated when you ask."))}
 ${settingRow(t("Languages"), languages.map((l) => (l.code === "en" ? t("{name} (default)", { name: l.name }) : esc(l.name))).join(", "), t("Add or remove"), "languages", t("If the browser asks for a language that is not here, the default one is shown."))}</section>
 <section class="panel"><h2>${t("Environments")}</h2><p class="sub">${t("They are offered in this order when choosing one. Renaming one changes it on all its hosts and products.")}</p>
 ${names.length ? table([t("Name"), t("In use"), ""], names.map((x) => {
@@ -97,6 +99,10 @@ const SETTINGS = {
     const v = S.view;
     edit("settings/view", null, t("Appearance"), option("theme", t("Colors"), Object.keys(THEMES).map((k) => [k, labelText(THEMES, k)]), v.theme)
       + option("picture", t("Background"), [["1", txt("Landscape")], ["", txt("Plain")]], v.picture ? "1" : ""), (f) => ({ ...S.view, theme: f.theme, picture: !!f.picture }));
+  },
+  news() {
+    edit("settings", null, t("New versions of Sugaar"), option("news", t("When to tell you"), Object.keys(NEWS).map((k) => [k, labelText(NEWS, k)]), S.settings.news)
+      + `<p class="sub">${t("With «Never tell me», GitHub is not asked either.")}</p>`, (f) => ({ news: f.news }));
   },
   use() {
     const s = S.settings;

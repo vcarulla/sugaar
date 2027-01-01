@@ -255,6 +255,12 @@ There are four questions about the vulnerability and one about the host:
 The importance you give the host moves it up or down one step. What is already exploited never goes down. The exact table, how
 it was measured and where it departs from CISA are in [PRIORITIES.md](PRIORITIES.md).
 
+**How do I know that there is a new version?**
+Sugaar tells you at the top of the summary. By default, only about big changes and security fixes; in Sugaar settings > New versions
+of Sugaar you can choose all of them, or none. It never installs anything on its own. To find out, once a day it asks GitHub for the
+list of published versions. The request says nothing about you or your version, although GitHub sees your internet address, like
+any site. With «Never tell me», or if the public lists are only updated when you ask, it does not ask.
+
 **Does it use artificial intelligence?**
 No. It decides with fixed rules: the same data always gives the same result, and each priority says its reason. It does not ask
 any chatbot or send your data to an AI. One of the public figures it reads, EPSS, does come from a machine learning model, made

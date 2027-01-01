@@ -203,6 +203,7 @@ func run(ctx context.Context) error {
 		return err
 	}
 	s.OnQuit(quit)
+	s.Program(version, revision())
 	forget, err := s.Recognizable(dir)
 	if err != nil {
 		return err
@@ -216,6 +217,7 @@ func run(ctx context.Context) error {
 		defer remove()
 	}
 	webURL := s.Address()
+	say(msg.Text("Sugaar " + about()))
 	say(msg.T("Sugaar is open at {address}", "address", webURL))
 	say(msg.T("Encrypted data in {folder}", "folder", dir))
 	say(msg.T("Ctrl+C to close."))
@@ -314,6 +316,14 @@ func askSecret(prompt msg.M) (string, error) {
 		return "", err
 	}
 	return strings.TrimSpace(l), nil
+}
+
+// about is the version and, if it is known, the commit it was built from.
+func about() string {
+	if r := revision(); r != "" {
+		return version + " (" + r + ")"
+	}
+	return version
 }
 
 func revision() string {

@@ -1,5 +1,14 @@
 "use strict";
 // The first section, the changes from day to day and the log.
+const releasePage = (v) => `<a href="${HOME}/releases/tag/v${esc(v)}" target="_blank" rel="noreferrer">${t("What changed and how to get it")}</a>`;
+const newsNote = () => (S.newer ? `<p class="note"><b>${t("Sugaar {version} is available.", { version: S.newer.version })}</b> ${S.newer.security ? t("It fixes security problems.") : ""} ${releasePage(S.newer.version)} <button class="link" data-dismiss="${esc(S.newer.version)}">${t("Do not show again")}</button></p>` : "");
+VIEWS.about = () => {
+  const link = (path, text) => `<a href="${HOME}${path}" target="_blank" rel="noreferrer">${text}</a>`;
+  return `<h1>${t("About Sugaar")}</h1><p class="sub">${t("System for Unified Gathering and Analysis of Asset Risks")}</p>${newsNote()}
+<section class="panel"><dl><dt>${t("Version")}</dt><dd>${esc(PROGRAM.version)}</dd>${PROGRAM.build ? `<dt>${t("Build")}</dt><dd><code>${esc(PROGRAM.build)}</code></dd>` : ""}<dt>${t("License")}</dt><dd>${link("/blob/main/LICENSE", "AGPL-3.0")}</dd><dt>${t("Author")}</dt><dd>Victor Carulla</dd></dl>
+<p class="sub">${t("It decides with fixed rules, without artificial intelligence, and your inventory does not leave this computer.")}</p></section>
+<section class="panel"><h2>${t("More")}</h2><ul><li>${link("", t("The project on GitHub"))}</li><li>${link("/releases", t("All the versions"))}</li><li>${link("/blob/main/docs/paper/paper.pdf", t("Technical report: how it decides"))}</li><li>${link("/issues/new/choose", t("Tell us about a problem or an idea"))}</li></ul></section>`;
+};
 VIEWS.summary = () => {
   if (!S.inventory.length) return `<h1>${t("Which hosts do you want to watch?")}</h1><p class="sub">${t("Sugaar compares what you have installed with the published vulnerabilities and tells you what to patch first. You can start with one and add more later.")}</p>${hostOptions()}`;
   if (!S.sources.nvd.time && !disabled("nvd")) return `<h1>${t("Nothing can be assessed yet")}</h1><p class="sub">${t("All the vulnerabilities published in the world have to be downloaded for the first time. With a good connection it takes a few minutes. Until it finishes, seeing nothing here does not mean there is nothing.")}</p>${S.task.active ? "" : noInternet() ? `<p class="note">${t("<b>There is no internet connection.</b> What you added is saved. {retry}", { retry: S.settings.updates.mode === "auto" && !S.settings.paused ? t("Sugaar tries again every 15 minutes while it is open, or when you press the button.") : t("Press the button to try again.") })}</p><button data-update>${t("Try now")}</button>` : `<p class="note">${t("The download is not running.")}</p><button class="primary" data-update>${t("Download the data")}</button>`}`;
@@ -10,6 +19,7 @@ VIEWS.summary = () => {
   const sup = S.support.filter((s) => s.expired || expiringSoon(s));
   return `<h1>${title}</h1>
 <p class="sub">${t("{n} known vulnerability: {in_products} in {affected} of {total} products and {in_packages} in system packages.|{n} known vulnerabilities: {in_products} in {affected} of {total} products and {in_packages} in system packages.", { n: all, in_products: S.counts.products, affected, total, in_packages: S.counts.packages })} ${kev ? t("{n} is already being exploited (KEV).|{n} are already being exploited (KEV).", { n: kev }) : t("None is listed as already exploited (KEV).")} ${exposed.length ? t("Exposed to the internet: {list}.", { list: raw(cutList([...new Set(exposed.map((i) => displayName(i.product)))])) }) : t("Nothing is listed as exposed to the internet.")}</p>
+${newsNote()}
 ${reopened ? `<p class="note"><b>${t("{n} vulnerability you had already decided on is back.|{n} vulnerabilities you had already decided on are back.", { n: reopened })}</b> ${t("The decision expired or the situation changed.")} <a href="${href("vulnerabilities", { reopened: 1 })}">${t("Review")}</a></p>` : ""}
 ${S.suspicions.length ? `<p class="note"><b>${t("{n} notice about your hosts.|{n} notices about your hosts.", { n: S.suspicions.length })}</b> ${t("There is something unusual in what they report.")} <a href="#hosts">${t("Review")}</a></p>` : ""}
 ${restart.length ? `<p class="note">${t("A restart is needed to finish applying updates: {list}.", { list: raw(cutList(restart.map((x) => raw(hostLink(x.host))))) })}</p>` : ""}

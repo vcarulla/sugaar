@@ -26,6 +26,7 @@ type options struct {
 	Review       schedule.S `json:"review"`  // this computer
 	Idle         int        `json:"idle"`    // minutes without use before signing out
 	Expiry       int        `json:"expiry"`  // months proposed for a decision
+	News         string     `json:"news"`    // which new versions of Sugaar are announced
 	Environments []string   `json:"environments"`
 }
 
@@ -47,7 +48,7 @@ var (
 func readOptions(ctx context.Context, q vault.Querier) (options, error) {
 	// The page shows these environments translated: they are texts of the program.
 	auto := schedule.S{Mode: schedule.Auto, Week: []int{}, Times: []string{}}
-	o := options{Updates: auto, Review: auto, Idle: int(idleDuration / time.Minute), Expiry: 6,
+	o := options{Updates: auto, Review: auto, Idle: int(idleDuration / time.Minute), Expiry: 6, News: newsImportant,
 		Environments: []string{"Home", "Office", "Production", "Staging", "Test", "Development"}}
 	v, err := setting(ctx, q, optionsKey)
 	if err != nil || v == "" {
@@ -77,6 +78,7 @@ func (s *Server) changeOptions(ctx context.Context, tx *sql.Tx, r *http.Request)
 	p, err := ReadBody[struct {
 		Updates, Review *schedule.S
 		Idle, Expiry    *int
+		News            *string
 	}](r)
 	if err != nil {
 		return action, detail, err
@@ -118,6 +120,14 @@ func (s *Server) changeOptions(ctx context.Context, tx *sql.Tx, r *http.Request)
 		}
 		o.Expiry = *p.Expiry
 		what = append(what, msg.T("decisions expire after {n} month|decisions expire after {n} months", "n", o.Expiry))
+	}
+	if p.News != nil && *p.News != o.News {
+		name, has := newsChoices[*p.News]
+		if !has {
+			return action, detail, errInvalid
+		}
+		o.News = *p.News
+		what = append(what, msg.T("{what}: {value}", "what", msg.T("new versions of Sugaar"), "value", name))
 	}
 	if len(what) == 0 {
 		return action, detail, nil
@@ -336,7 +346,7 @@ func (s *Server) settingsState(ctx context.Context, q vault.Querier) (map[string
 		return n
 	}
 	return map[string]any{"languages": available, "updates": o.Updates, "review": o.Review, "next_update": next(o.Updates, updated), "next_review": next(o.Review, reviewed),
-		"idle": o.Idle, "expiry": o.Expiry, "environments": o.Environments, "used": used, "paused": s.manual, "last_update": updated.Unix(),
+		"idle": o.Idle, "expiry": o.Expiry, "news": o.News, "environments": o.Environments, "used": used, "paused": s.manual, "last_update": updated.Unix(),
 		"idle_choices": idleChoices, "expiry_choices": expiryChoices, "row_choices": rowChoices,
 		"startup": s.startupState(), "folder": folder, "own_size": size("sugaar.db"), "lists_size": size("sources.db")}, nil
 }

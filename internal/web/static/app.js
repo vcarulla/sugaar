@@ -3,7 +3,7 @@
 const ICONS = { summary: "dashboard", vulnerabilities: "vulnerabilities", hosts: "asset", inventory: "inventory", decisions: "filter", changes: "history", log: "reports", sources: "sources" };
 const SECTIONS = { summary: m("Summary"), vulnerabilities: m("Vulnerabilities"), hosts: m("Hosts"), inventory: m("Inventory"), decisions: m("Decisions"), changes: m("Changes"), log: m("Log"), sources: m("Sources") };
 // Opened from the menu: they are not two more tabs.
-const TITLES = { ...SECTIONS, account: m("User settings"), settings: m("Sugaar settings") };
+const TITLES = { ...SECTIONS, account: m("User settings"), settings: m("Sugaar settings"), about: m("About Sugaar") };
 const noInternet = () => !S.task.active && !!S.task.offline;
 // If a new product does not have its vulnerabilities downloaded yet, it gets them.
 const complete = () => { if (!S.task.active && !S.sources.nvd.time && !disabled("nvd") && S.settings.updates.mode !== "manual") update(); };
@@ -121,6 +121,7 @@ document.addEventListener("click", (e) => {
   else if (d.page) { setFilters({ page: d.page }); joinList(() => scrollTo(0, 0)); }
   else if (d.sort) { const q = path().q, down = /cvss|epss|published/.test(d.sort), same = q.o === d.sort; setFilters({ o: d.sort, d: (same ? !q.d : down) ? "1" : "" }); joinList(() => $(`[data-sort=${d.sort}]`)?.focus()); }
   else if (d.setting?.includes(":")) { if (!d.setting.startsWith("add:remove:") || sure(b, txt("Click again to remove"))) ADDONS.act(d.setting); }
+  else if (d.dismiss) submit("/api/news/dismiss", { version: d.dismiss }, txt("You will not be told about this version again."));
   else if (d.setting) SETTINGS[d.setting]();
   else if (d.env) environmentAction(b);
   else if ("clear" in d) location.hash = "vulnerabilities";
@@ -130,12 +131,14 @@ $("#logout").onclick = signOut;
 $("#quit").onclick = (e) => { if (sure(e.target, txt("Click again to close"))) quit(); };
 $("#menu").addEventListener("toggle", (e) => { if (e.target.open) return; const b = $("#quit"); delete b.dataset.sure; b.textContent = txt("Close Sugaar"); });
 $("#open-settings").onclick = () => { $("#menu").open = false; location.hash = "settings"; };
+$("#open-about").onclick = () => { $("#menu").open = false; location.hash = "about"; };
 $("#open-account").onclick = () => { $("#menu").open = false; location.hash = "account"; };
 addEventListener("hashchange", () => { if (!S) return location.hash.startsWith("#signup=") ? location.reload() : undefined; batch.clear(); shown = null; $("#tooltip").hidden = true; paint(); scrollTo(0, 0); });
 (async () => {
   try {
     await useLanguage();
-    const { signup: first, user } = await ask("/api/session");
+    const { signup: first, user, version, build } = await ask("/api/session");
+    PROGRAM.version = version; PROGRAM.build = build;
     if (user) await signIn();
     else signInPage(first, first ? new URLSearchParams(location.hash.slice(1)).get("signup") : "");
   } catch (e) { if (!document.body.classList.contains("signed-out") || !$("#gate")) $("#main").innerHTML = `<h1>${t("The data could not be read")}</h1><p>${esc(e.message)}</p>`; }

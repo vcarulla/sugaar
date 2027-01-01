@@ -188,12 +188,13 @@ func serveWithIcon(ctx context.Context, quit func(), dir string, port int, s *we
 	}
 	look := i18n.In(chosen())
 	tray.Icon{
-		Tooltip: msg.T("Sugaar is open").In(look),
+		Tooltip: msg.T("Sugaar {version} is open", "version", version).In(look),
 		Open:    show(""),
 		Items: []tray.Item{
 			{Text: msg.T("Open Sugaar").In(look), Do: show("")},
 			{Text: msg.T("Vulnerabilities").In(look), Do: show("#vulnerabilities")},
 			{Text: msg.T("Sugaar settings").In(look), Do: show("#settings")},
+			{Text: msg.T("About Sugaar").In(look), Do: show("#about")},
 			{},
 			{Text: msg.T("Close Sugaar").In(look), Do: quit},
 		},

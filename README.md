@@ -133,7 +133,8 @@ any of them, and none of them endorses it.
 
 - **Your inventory does not leave.** The lists are downloaded whole and compared on your computer. The requests do not say
   which products you have; they only reveal which Ubuntu versions there are, and whether there is Debian or Windows.
-- **No telemetry.** Nobody is told that you use it.
+- **No telemetry.** Nobody is told that you use it. Once a day it asks GitHub if there is a new version, without saying
+  which one you have, and you can turn it off.
 - **Encrypted on disk**, with the key in the key store of your system.
 - **Only for you.** The page is only served to your own computer. The agents only send, through a separate encrypted port:
   there is no command they would obey.

@@ -40,6 +40,7 @@ var withText = map[string]string{
 	"settings":              `{"updates":{"mode":"week","every":0,"week":[1],"times":["10:00"]}}`,
 	"settings/view":         `{"summary":5,"findings":50,"tables":0,"period":"90","theme":"dark","picture":true}`,
 	"addons":                `{"action":"add","id":"x"}`,
+	"news/dismiss":          `{"version":"0.1.3"}`,
 	"settings/environments": `{"action":"add","name":"North","to":"","order":["x"]}`,
 }
 

@@ -22,6 +22,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/vcarulla/sugaar/internal/feeds"
 	"github.com/vcarulla/sugaar/internal/model"
 	"github.com/vcarulla/sugaar/internal/msg"
 	"github.com/vcarulla/sugaar/internal/report"
@@ -56,6 +57,9 @@ type Server struct {
 	manual    bool // no automatic downloads
 	again     bool // something new appeared during a download
 	download  func(context.Context, *vault.Vault, bool, []string, func(msg.M), func(int, int)) ([]msg.M, error)
+	releases  func(context.Context) ([]feeds.Release, error)
+	version   string
+	build     string
 	quit      func()
 	port      int
 	secret    []byte // proves to this same user that it is Sugaar who answers
@@ -78,7 +82,7 @@ func New(ctx context.Context, b *vault.Vault, port int) (*Server, error) {
 		o.Close()
 		return nil, err
 	}
-	s := &Server{b: b, access: a, listener: o, port: port, background: ctx, startup: installedStartup, addons: newAddons(), reader: report.Read, download: UpdateAll, task: newTask(), network: network{turns: make(chan struct{}, 4)},
+	s := &Server{b: b, access: a, listener: o, port: port, background: ctx, startup: installedStartup, addons: newAddons(), reader: report.Read, download: UpdateAll, releases: feeds.Releases, task: newTask(), network: network{turns: make(chan struct{}, 4)},
 		hosts: []string{fmt.Sprintf("127.0.0.1:%d", port), fmt.Sprintf("localhost:%d", port)}}
 	s.applyIdle(ctx)
 	return s, nil
@@ -287,7 +291,7 @@ func (s *Server) public(m *http.ServeMux) {
 		if x := s.access.who(r, false); x != nil {
 			user = x.user
 		}
-		respond(w, http.StatusOK, map[string]any{"user": user, "signup": s.access.pending() != ""})
+		respond(w, http.StatusOK, map[string]any{"user": user, "signup": s.access.pending() != "", "version": s.version, "build": s.build})
 	})
 	type input struct{ Code, User, Password string }
 	logIn := func(f func(context.Context, input) error) http.HandlerFunc {

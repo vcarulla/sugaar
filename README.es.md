@@ -134,7 +134,8 @@ ninguna lo respalda.
 
 - **Tu inventario no sale.** Las listas se bajan enteras y se comparan en tu computadora. Los pedidos no dicen qué productos
   tenés; solo dejan ver qué versiones de Ubuntu hay, y si hay Debian o Windows.
-- **Sin telemetría.** Nadie se entera de que lo usás.
+- **Sin telemetría.** Nadie se entera de que lo usás. Una vez por día le pregunta a GitHub si hay una versión nueva, sin decir
+  cuál tenés, y se puede apagar.
 - **Cifrado en el disco**, con la clave en el llavero de tu sistema.
 - **Solo para vos.** La página solo responde en tu propia computadora. Los agentes solo mandan, por otro puerto cifrado: no
   hay ninguna orden que obedezcan.

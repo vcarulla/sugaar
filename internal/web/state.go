@@ -92,6 +92,7 @@ func (s *Server) everything(ctx context.Context, tx *sql.Tx, pic *picture, user 
 	part("history")(history(ctx, tx))
 	part("log")(lastActions(ctx, tx))
 	part("log_total")(logSummary(ctx, tx))
+	part("newer")(s.newer(ctx, tx))
 	part("settings")(s.settingsState(ctx, tx))
 	part("addons")(s.addonsState(ctx, tx))
 	part("agents")(s.agentsState(ctx, tx))

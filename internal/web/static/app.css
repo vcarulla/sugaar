@@ -102,3 +102,4 @@ form input[readonly]{background:transparent;border-style:dashed;color:var(--mute
 form fieldset{border:0;padding:0;margin:0}form legend{padding:0;margin-top:12px;font-size:14px;font-weight:600}.week{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0 12px}.week label{margin:0}.time{display:flex;gap:8px;align-items:center;margin-bottom:4px}
 @media(max-width:640px){td .footer{flex-wrap:wrap}}
 input[type=file]{max-width:100%;min-width:0}
+#program{max-width:1400px;margin:auto;padding:0 20px 24px;font-size:.85rem;color:var(--muted);text-align:center}#program a{color:inherit}.signed-out #program{display:none}#main dl+.sub{margin-top:12px}.note .link{margin-inline-start:8px}

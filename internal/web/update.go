@@ -169,6 +169,7 @@ func lastUpdate(ctx context.Context, q vault.Querier) (time.Time, error) {
 // turns is what the loop remembers between one minute and the next.
 type turns struct {
 	update, review time.Time // last attempt
+	news           time.Time // when new versions of Sugaar were last looked for
 	snapshot       string    // day of the last snapshot
 }
 
@@ -185,6 +186,7 @@ func (s *Server) turn(ctx context.Context, t *turns, now time.Time) {
 		slog.Error("settings", "error", err)
 		return
 	}
+	s.lookForReleases(ctx, o, t, now)
 	if again(o.Review, t.review, now) {
 		_, seen, _, err := local(ctx, s.b)
 		last, _ := time.Parse(time.RFC3339, seen)

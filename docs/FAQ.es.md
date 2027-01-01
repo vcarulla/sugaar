@@ -256,6 +256,12 @@ suman EPSS. Se hacen cuatro preguntas sobre la falla y una sobre el equipo:
 La importancia que le des al equipo sube o baja un escalón. Lo que ya se explota nunca baja. La tabla exacta, cómo se
 midió y en qué se aparta de CISA están en [PRIORITIES.md](PRIORITIES.md) (en inglés).
 
+**¿Cómo me entero de que hay una versión nueva?**
+Sugaar te avisa arriba del resumen. De entrada, solo de los cambios grandes y los arreglos de seguridad; en Configuración de Sugaar >
+Versiones nuevas de Sugaar podés elegir todas, o ninguna. Nunca instala nada solo. Para saberlo, una vez por día le pide a GitHub la
+lista de versiones publicadas. El pedido no dice nada de vos ni qué versión tenés, aunque GitHub ve tu dirección de internet, como
+cualquier sitio. Con «No avisarme nunca», o si las listas públicas solo se actualizan cuando lo pedís, no pregunta.
+
 **¿Usa inteligencia artificial?**
 No. Decide con reglas fijas: con los mismos datos da siempre el mismo resultado, y cada prioridad dice su motivo. No consulta a
 ningún chatbot ni le manda tus datos a una IA. Uno de los datos públicos que lee, EPSS, sí sale de un modelo de aprendizaje

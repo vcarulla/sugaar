@@ -1,5 +1,9 @@
 "use strict";
 // Signing in, the password and the languages.
+const PROGRAM = { version: "", build: "" };
+const HOME = "https://github.com/vcarulla/sugaar";
+// Whoever asks for help, or reports something wrong, has to be able to say which one it is.
+const programText = () => `Sugaar ${esc(PROGRAM.version)}${PROGRAM.build ? ` · ${t("build {id}", { id: PROGRAM.build })}` : ""}`;
 async function signIn() {
   const fresh = await ask("/api/state");
   if (stale) return reload();
@@ -8,6 +12,7 @@ async function signIn() {
   if ((S.language || "") !== language.code) await useLanguage(S.language || undefined);
   document.body.classList.remove("signed-out");
   $("#account").textContent = S.user;
+  $("#program").innerHTML = `<a href="#about">${programText()}</a>`;
   paint(); poll();
 }
 const languageOptions = (chosen) => languages.map((l) => `<option value="${esc(l.code)}" lang="${esc(l.code)}"${l.code === chosen ? " selected" : ""}>${esc(l.name)}</option>`).join("");
@@ -15,9 +20,10 @@ function signInPage(first, code = "") {
   clearTimeout(pollTimer); cloudObserver.disconnect(); curveObserver.disconnect();
   for (const d of document.querySelectorAll("dialog[open]")) d.close();
   document.body.classList.add("signed-out"); document.title = "Sugaar"; $("#progress").hidden = true;
+  $("#program").replaceChildren();
   const choice = languages.length > 1 ? `<label for="p-l">${t("Language")}<select id="p-l">${languageOptions(language.code)}</select></label>` : "";
   $("#main").innerHTML = first && !code ? `<div class="gate" id="gate"><h1>${t("The first user has not been created yet")}</h1><p>${t("Open Sugaar again from its icon. If you started it in a terminal, open the full address it showed: it ends in <code>#signup=…</code>")}</p>${choice}</div>`
-    : `<form class="gate" id="gate"><p class="tagline"><img src="/logo.svg" alt="SUGAAR" width="300" height="90"><span><span lang="eu">Ekaitzaren aurretik</span> <small>${t("(eu.) Before the storm.")}</small></span><small>${t("System for Unified Gathering and Analysis of Asset Risks")}</small></p><h1>${first ? t("Create the first user") : t("Sign in")}</h1>${first ? `<p class="sub">${t("With this user you will manage Sugaar on this computer.")}</p>` : ""}
+    : `<form class="gate" id="gate"><p class="tagline"><img src="/logo.svg" alt="SUGAAR" width="300" height="90"><span><span lang="eu">Ekaitzaren aurretik</span> <small>${t("(eu.) Before the storm.")}</small></span><small>${t("System for Unified Gathering and Analysis of Asset Risks")}</small><small>${programText()}</small></p><h1>${first ? t("Create the first user") : t("Sign in")}</h1>${first ? `<p class="sub">${t("With this user you will manage Sugaar on this computer.")}</p>` : ""}
 <label for="p-u">${t("User")}<input id="p-u" name="user" autocomplete="username" required maxlength="64" autocapitalize="none" spellcheck="false"></label>
 <label for="p-c">${t("Password")}<input id="p-c" name="password" type="password" autocomplete="${first ? "new-password" : "current-password"}" required${first ? ' minlength="12"' : ""}>${first ? `<small>${t("At least 12 characters. There is no way to recover it: keep it in a password manager.")}</small>` : ""}</label>
 ${first ? `<label for="p-r">${t("Repeat the password")}<input id="p-r" name="repeat" type="password" autocomplete="new-password" required></label>` : ""}

@@ -120,6 +120,7 @@ func (s *Server) private(m *http.ServeMux) {
 		return nil
 	})
 	act("POST /api/settings/view", s.changeView)
+	change("/api/news/dismiss", dismissNews)
 	change("/api/settings/startup", s.changeStartup)
 	change("/api/settings/environments", changeEnvironments)
 	act("POST /api/language", s.chooseLanguage)
