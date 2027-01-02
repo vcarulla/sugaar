@@ -3,7 +3,7 @@
 The format follows [Keep a Changelog](https://keepachangelog.com), and the versions, [Semantic Versioning](https://semver.org).
 While it is 0.x, anything can change.
 
-## [Unreleased]
+## [0.1.3]
 
 - The version and the build are shown when signing in, at the bottom of each page and in the new About Sugaar.
 - Sugaar tells you when there is a new version: only the important ones, all of them, or none.
