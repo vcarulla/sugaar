@@ -54,8 +54,9 @@ object with the forms your language uses, named as in
 
 They live in `internal/i18n/locales/<code>.json`, with this same format, and are part of the program. Except for English, someone has to add them in
 Sugaar settings > Add-ons before the page offers them. English has no
-translations: `en.json` is the list of all the texts, with its version. A test checks that the others are complete and say that
-same version, so a new text in the code also needs its Spanish. The version is in `internal/version/program.go`.
+translations: `en.json` is the list of all the texts, with its version. A test checks that Spanish is
+complete, so a new text in the code also needs it. The others, such as Basque, can be behind for a while: what is missing is
+shown in English, and the settings say how much. The version is in `internal/version/program.go`.
 
 To propose a new built-in language, add its file to that folder and run `go test ./...`. The command line only has these
 languages, and only tells `one` from `other`: a language with more forms also needs a change in `internal/i18n/i18n.go`.

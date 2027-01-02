@@ -74,6 +74,6 @@ manager. The page only answers on that same computer. To see it from another one
 
 ## Languages
 
-English is the default. Spanish comes with the program, and is added with one click in **Sugaar settings** > Add-ons. Any
+English is the default. Spanish and Basque come with the program, and are added with one click in **Sugaar settings** > Add-ons. Any
 other can be added there with a file: the format is in
 [TRANSLATING.md](TRANSLATING.md). Each user picks theirs in **User settings**.

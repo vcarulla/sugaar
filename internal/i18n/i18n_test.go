@@ -82,7 +82,10 @@ func findTexts(t *testing.T) []string {
 	return slices.Sorted(maps.Keys(ids))
 }
 
-// en.json is the list of every text, and Spanish has to be complete. After changing a text:
+// required has to be complete. The others can be behind: the page says so, and shows in English what is missing.
+const required = "es"
+
+// en.json is the list of every text. After changing one:
 //
 //	SUGAAR_UPDATE=1 go test ./internal/i18n
 func TestLanguagesAreComplete(t *testing.T) {
@@ -119,20 +122,26 @@ func TestLanguagesAreComplete(t *testing.T) {
 		if code == Default {
 			continue
 		}
-		if l.Version != version.Program {
-			t.Errorf("%s: it says %q: once it is complete, write %s", code, l.Version, version.Program)
-		}
 		raw, _ := locales.ReadFile("locales/" + code + ".json")
 		if _, unknown, err := Read(raw); err != nil || unknown > 0 {
 			t.Error(code, "has texts that are not used:", unknown, err)
 		}
+		missing := 0
 		for _, id := range ids {
 			f := l.Messages[id]
 			if len(f) == 0 {
-				t.Errorf("%s: missing %q", code, id)
+				if missing++; code == required {
+					t.Errorf("%s: missing %q", code, id)
+				}
 			} else if strings.Contains(id, "|") && f["one"] == "" {
 				t.Errorf("%s: the singular of %q is missing", code, id)
 			}
+		}
+		if missing == 0 && l.Version != version.Program {
+			t.Errorf("%s: it is complete and says %q: write %s", code, l.Version, version.Program)
+		}
+		if missing > 0 {
+			t.Logf("%s: %d texts missing, from %s", code, missing, l.Version)
 		}
 	}
 }

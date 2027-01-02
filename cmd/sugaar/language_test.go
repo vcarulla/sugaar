@@ -27,7 +27,7 @@ func TestLanguage(t *testing.T) {
 		{map[string]string{"LC_ALL": "C", "LANG": "es_AR.UTF-8"}, "es-AR", "en"},
 		{map[string]string{"LC_MESSAGES": "es_AR", "LANG": "en_US"}, "", "es"},
 		{map[string]string{"LANG": "es_AR.UTF-8"}, "en-US", "es"},
-		{nil, "es-AR", "es"},
+		{nil, "es-AR", "es"}, {nil, "eu-ES", "eu"},
 		{nil, "", "en"},
 	} {
 		if s := detect(func(k string) string { return c.env[k] }, func() string { return c.system }); s != c.want {

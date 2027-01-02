@@ -487,7 +487,7 @@ no existe en KEV no borra la falla: sigue como explotada, con fecha desconocida.
 ## Idiomas
 
 **¿En qué idiomas está Sugaar?**
-En inglés, que es el de base. El español también viene con el programa y se agrega con un clic en Configuración de Sugaar >
+En inglés, que es el de base. El español y el euskera también vienen con el programa y se agregan con un clic en Configuración de Sugaar >
 Complementos. Cada usuario elige el suyo en Configuración de usuario, o «El mismo del
 navegador».
 
@@ -503,7 +503,7 @@ por qué.
 No: solo tiene textos y nada de lo que trae se ejecuta.
 
 **¿Y en la terminal?**
-Los comandos usan el idioma del sistema, o el que se pida con `--lang`. Ahí solo están los idiomas incluidos: inglés y español.
+Los comandos usan el idioma del sistema, o el que se pida con `--lang`. Ahí solo están los idiomas incluidos: inglés, español y euskera.
 
 ## Privacidad
 

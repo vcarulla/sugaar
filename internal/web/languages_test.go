@@ -36,7 +36,7 @@ func TestLanguages(t *testing.T) {
 	}
 	x.expect(404, "GET", "/api/languages/es", "") // it comes with the program, but nobody added it
 	c.enrolled()
-	if xs := c.expect(200, "GET", "/api/state", "")["settings"].(map[string]any)["languages"].([]any); len(xs) != 1 || xs[0].(map[string]any)["code"] != "es" {
+	if xs := c.expect(200, "GET", "/api/state", "")["settings"].(map[string]any)["languages"].([]any); len(xs) != 2 || xs[0].(map[string]any)["code"] != "es" || xs[1].(map[string]any)["code"] != "eu" {
 		t.Fatal(xs)
 	}
 	c.expect(400, "POST", "/api/language", `{"code":"es"}`)
@@ -46,7 +46,7 @@ func TestLanguages(t *testing.T) {
 	}
 	c.expect(200, "POST", "/api/languages/include", `{"code":"es"}`)
 	c.expect(400, "POST", "/api/languages/include", `{"code":"es"}`)
-	if xs := c.expect(200, "GET", "/api/state", "")["settings"].(map[string]any)["languages"].([]any); len(xs) != 0 {
+	if xs := c.expect(200, "GET", "/api/state", "")["settings"].(map[string]any)["languages"].([]any); len(xs) != 1 {
 		t.Fatal(xs)
 	}
 	if d := x.expect(200, "GET", "/api/languages/es", ""); d["name"] != "Español" || d["messages"].(map[string]any)["Unknown action."] != "Acción desconocida." {

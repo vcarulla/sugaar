@@ -487,7 +487,7 @@ not exist in KEV does not delete the vulnerability: it stays as exploited, with 
 ## Languages
 
 **Which languages does Sugaar have?**
-English, which is the default. Spanish also comes with the program, and is added with one click in Sugaar settings >
+English, which is the default. Spanish and Basque also come with the program, and are added with one click in Sugaar settings >
 Add-ons. Each user picks theirs in User settings, in the menu with their name, or "Same as the browser".
 
 **Can I add another language?**
@@ -502,8 +502,8 @@ why.
 No: it only has texts, and nothing in it is run.
 
 **What about the terminal?**
-Commands use the language of the system, or the one you ask for with `--lang`. Only the built-in languages are there: English and
-Spanish.
+Commands use the language of the system, or the one you ask for with `--lang`. Only the built-in languages are there: English,
+Spanish and Basque.
 
 ## Privacy
 

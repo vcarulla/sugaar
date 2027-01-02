@@ -9,6 +9,7 @@ While it is 0.x, anything can change.
 - Sugaar tells you when there is a new version: only the important ones, all of them, or none.
 - Sugaar can update itself from that notice, if it was installed with a published installer, and restart.
 - Add-ons: alerts by Telegram or e-mail, and the languages, are added or removed with one click in the settings.
+- In Basque too.
 - Language files say the version of Sugaar they were made for, and a downloaded one brings every text, also the missing ones.
 - The installer for macOS explains how to allow Sugaar the first time, with a button that opens that setting.
 - On a Mac there are no longer two copies of Sugaar after installing it in both ways.
