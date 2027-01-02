@@ -57,6 +57,11 @@ accounts that are signed in; in the others it stays, for a service that no longe
 The Edge before version 79 was another program with the same name, and its vulnerabilities are recorded for "all versions". With the current
 Edge they are left out; the ones that say a version are always shown.
 
+**Does it scan the network or install the patches?**
+No, on purpose. Sugaar looks and tells you what goes first; installing it is up to you, with the tools you already use. Its agents
+take no orders: they can only be asked to report. Whoever took control of Sugaar could not get into your hosts through them. If
+either ever exists, it will be an optional add-on, turned off until you add it.
+
 **Why isn't a spreadsheet with all the hosts enough?**
 Because a loose spreadsheet with hosts and versions is a map for anyone who wants to attack. Sugaar can import it, but
 keeps the data encrypted. After importing it, it is best to delete the file.

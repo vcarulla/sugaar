@@ -58,6 +58,11 @@ las cuentas con la sesión abierta; en las otras queda, para un servicio que ya 
 El Edge anterior a la versión 79 era otro programa con el mismo nombre, y sus fallas figuran para «todas las versiones». Con el Edge actual
 se dejan afuera; las que indican una versión se muestran siempre.
 
+**¿Escanea la red o instala los parches?**
+No, a propósito. Sugaar mira y te dice qué va primero; instalarlo queda en tus manos, con las herramientas que ya usás. Sus agentes
+no reciben órdenes: solo se les puede pedir que informen. Quien tomara el control de Sugaar no podría entrar por ellos a tus
+equipos. Si alguna de las dos cosas llega a existir, va a ser un complemento opcional, apagado hasta que lo agregues.
+
 **¿Por qué no alcanza con una planilla con todos los equipos?**
 Porque una planilla suelta con equipos y versiones es un mapa para quien quiera atacar. Sugaar puede
 importarla, pero guarda los datos cifrados. Después de importarla, conviene borrar el archivo.
