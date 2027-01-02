@@ -20,7 +20,7 @@ Only the latest version gets fixes. This is a project kept by one person, withou
 - **Agents**: they report through another port, closed until the first enrollment code is created, which gives no access to the
   interface and rejects internet addresses. TLS 1.3 with one certificate per host: each end checks the fingerprint of the
   other. The enrollment code works once and expires in 10 minutes. Identities are renewed automatically every 90 days.
-- **A compromised agent** can only lie about its own host. It takes no orders and cannot read data from the server. To
+- **A compromised agent** can only lie about its own host. The server can only tell it when to report, and it cannot read data from the server. To
   keep it from using up the memory or the disk, there are limits on the size of a report, how many it can send, how many
   products a host can have, how many times the same one, and how many of its vulnerabilities are kept. If any is reached,
   Sugaar says so.

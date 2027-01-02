@@ -223,13 +223,17 @@ type Agent struct {
 	Local        bool     `json:"local"`    // the computer where Sugaar runs
 	Renewed      string   `json:"renewed"`  // when its identity changed
 	Previous     bool     `json:"previous"` // its agent is from a version that does not renew it
+	Every        int      `json:"every"`    // minutes between its reports; 0 is the same as the others
+	Asked        int64    `json:"asked"`    // when a person asked for a report that has not arrived
+	Listens      bool     `json:"listens"`  // its agent can be told how often, and asked for a report
 }
 
 func Agents(ctx context.Context, q vault.Querier) ([]Agent, error) {
-	return vault.Read(ctx, q, "SELECT host, enrolled, seen, program, platform, notices, uncatalogued, fingerprint='"+LocalFingerprint+"', renewed, seen<>'' AND server='' FROM agent ORDER BY host",
+	return vault.Read(ctx, q, `SELECT host, enrolled, seen, program, platform, notices, uncatalogued, fingerprint='`+LocalFingerprint+`', renewed, seen<>'' AND server='',
+		coalesce(every, 0), coalesce(asked, 0), coalesce(listens, 0) FROM agent LEFT JOIN pace USING(host) ORDER BY host`,
 		func(r *sql.Rows, a *Agent) error {
 			var notices, without string
-			if err := r.Scan(&a.Host, &a.Enrolled, &a.Seen, &a.Program, &a.Platform, &notices, &without, &a.Local, &a.Renewed, &a.Previous); err != nil {
+			if err := r.Scan(&a.Host, &a.Enrolled, &a.Seen, &a.Program, &a.Platform, &notices, &without, &a.Local, &a.Renewed, &a.Previous, &a.Every, &a.Asked, &a.Listens); err != nil {
 				return err
 			}
 			a.Uncatalogued, a.Previous, a.Notices = lines(without), a.Previous && !a.Local, []msg.M{}

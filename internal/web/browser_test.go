@@ -347,6 +347,50 @@ func TestInTheBrowser(t *testing.T) {
 		p.shows("#list", "CVE-2026-9999")
 	})
 
+	t.Run("what was fixed, and how often a host reports", func(t *testing.T) {
+		p := openTab(t, browser)
+		p.enter()
+		p.s.NoUpdate()
+		p.patch("ubuntu:24.04", "openssl", "CVE-2026-0001", "3.0.13-0ubuntu3.1")
+		e := p.host("web-1")
+		e.join()
+		i := example()
+		e.expect(204, channel.ReportPath, i)
+		i.Place.Packages["openssl"] = "3.0.13-0ubuntu3.1"
+		e.expect(204, channel.ReportPath, i)
+		p.open("/?again#hosts?host=web-1")
+		p.shows("#main", "from 3.0.13-0ubuntu3 to 3.0.13-0ubuntu3.1")
+		p.shows("#main", "Its agent is from an earlier version")
+		if _, err := p.s.b.ExecContext(t.Context(), "UPDATE pace SET listens=1"); err != nil {
+			t.Fatal(err)
+		}
+		p.open("/?later#hosts?host=web-1")
+		p.click(`[data-setting="pace-web-1"]`)
+		p.choose("#e-every", "60")
+		p.click("#editor .primary")
+		p.closed()
+		p.shows("#main", "every hour")
+		p.click(`[data-ask="web-1"]`)
+		p.shows("#main", "Report asked for")
+		p.section("settings")
+		p.click(`[data-setting="reports"]`)
+		p.choose("#e-reports", "720")
+		p.click("#editor .primary")
+		p.closed()
+		p.shows("#main", "every 12 hours")
+		for _, width := range []int64{1280, 390} {
+			p.run(chromedp.EmulateViewport(width, 844))
+			for _, s := range []string{"hosts", "hosts?host=web-1", "changes", "settings"} {
+				p.section(s)
+				p.sound(s, width)
+			}
+		}
+		p.section("changes")
+		p.click("#main table details summary")
+		p.click(`#main table [data-cve="CVE-2026-0001"]`)
+		p.shows("#card", "CVE-2026-0001")
+	})
+
 	t.Run("changing the options", func(t *testing.T) {
 		p := openTab(t, browser)
 		p.enter()

@@ -240,18 +240,26 @@ func (s *Server) agentsHandler() http.Handler {
 				// Anyone can ask for this: there is little time to send the code.
 				_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(10 * time.Second))
 			}
-			if err := f(r.Context(), r, channel.Fingerprint(r.TLS.PeerCertificates[0].Raw)); err != nil {
+			fingerprint := channel.Fingerprint(r.TLS.PeerCertificates[0].Raw)
+			if err := f(r.Context(), r, fingerprint); err != nil {
 				fail(w, err)
 				return
 			}
 			s.strangers.forget(r.RemoteAddr)
 			w.Header().Set(channel.Header, s.network.ids.Load().current)
-			w.WriteHeader(http.StatusNoContent) // there is no answer an agent could obey
+			if path == channel.ReportPath || path == channel.CheckPath {
+				if err := s.tellPace(r.Context(), w.Header(), fingerprint); err != nil {
+					fail(w, err)
+					return
+				}
+			}
+			w.WriteHeader(http.StatusNoContent) // when to report is all an agent can be told
 		})
 	}
 	handle(channel.JoinPath, s.join)
 	handle(channel.ReportPath, s.receive)
 	handle(channel.RenewPath, s.announce)
+	handle(channel.CheckPath, s.check)
 	return m
 }
 
@@ -282,6 +290,9 @@ func (s *Server) join(ctx context.Context, r *http.Request, fingerprint string) 
 		if err := retire(ctx, tx, host); err != nil {
 			return err
 		}
+		if _, err := tx.ExecContext(ctx, "UPDATE pace SET asked=0, listens=0 WHERE host=?", host); err != nil {
+			return err
+		}
 		since := now()
 		if _, err := tx.ExecContext(ctx, "INSERT OR REPLACE INTO agent VALUES(?,?,?,'','','','','','',?,'','')", host, fingerprint, since, since); err != nil {
 			return err
@@ -301,6 +312,7 @@ func now() string { return time.Now().Format(time.RFC3339) }
 func agentOf(host string) string { return "agent: " + host }
 
 func (s *Server) receive(ctx context.Context, r *http.Request, fingerprint string) error {
+	began := time.Now()
 	host, err := s.hostOf(ctx, fingerprint)
 	if err != nil {
 		return err
@@ -342,12 +354,17 @@ func (s *Server) receive(ctx context.Context, r *http.Request, fingerprint strin
 	if err := s.apply(ctx, host, fingerprint, &i, nil); err != nil {
 		return err
 	}
-	return errors.Join(s.recordServer(ctx, fingerprint, r.TLS.ServerName), s.recordAddress(ctx, host, fingerprint, r.RemoteAddr))
+	_, listens := r.Header[channel.PaceHeader]
+	return errors.Join(s.recordPace(ctx, host, listens, began), s.recordServer(ctx, fingerprint, r.TLS.ServerName), s.recordAddress(ctx, host, fingerprint, r.RemoteAddr))
 }
 
 // apply saves an already validated report, without what was chosen not to watch.
 func (s *Server) apply(ctx context.Context, host, fingerprint string, i *report.Report, skip []string) error {
 	err := s.b.Tx(ctx, func(tx *sql.Tx) error {
+		before, err := model.Read(ctx, tx)
+		if err != nil {
+			return err
+		}
 		present, err := report.Currents(ctx, tx, host)
 		if err == nil {
 			err = i.Resolve(ctx, tx, present)
@@ -369,6 +386,9 @@ func (s *Server) apply(ctx context.Context, host, fingerprint string, i *report.
 		}
 		changes, err := report.Apply(ctx, tx, host, i, model.Today())
 		if err != nil {
+			return err
+		}
+		if err := recordFixed(ctx, tx, before, host, false); err != nil {
 			return err
 		}
 		notices, err := json.Marshal(append([]msg.M{}, i.Notices...)) // never null: the page counts them
@@ -578,7 +598,7 @@ func removeAgent(ctx context.Context, tx *sql.Tx, r *http.Request) (action, deta
 	if n == 0 {
 		return action, detail, model.ErrChange
 	}
-	for _, t := range []string{"suspicion", "old_fingerprint"} {
+	for _, t := range []string{"suspicion", "old_fingerprint", "pace"} {
 		if _, err := tx.ExecContext(ctx, "DELETE FROM "+t+" WHERE host=?", p.Host); err != nil {
 			return action, detail, err
 		}

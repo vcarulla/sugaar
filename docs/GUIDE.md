@@ -41,7 +41,7 @@ sugaar agent install          # Windows, in an administrator terminal
 sugaar agent install          # Mac, without sudo
 ```
 
-The agent reports when it starts and every six hours.
+The agent reports when it starts and every six hours, or as often as you choose in the settings or on the page of each host.
 
 | System | What it reads |
 |---|---|

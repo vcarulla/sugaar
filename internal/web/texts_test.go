@@ -29,6 +29,8 @@ var withText = map[string]string{
 	"agents/invite/renew":   `{"host":"h2","address":"10.0.0.1","environment":"","port":80}`,
 	"agents/invite":         `{"host":"h2","address":"10.0.0.1","environment":"","port":80}`, // invalid port: it opens nothing
 	"agents/remove":         `{"host":"nobody"}`,
+	"agents/pace":           `{"host":"nobody","every":60}`,
+	"agents/ask":            `{"host":"nobody"}`,
 	"suspicions/review":     `{"id":1,"times":1,"host":"x","kind":"x"}`,
 	"local/save":            `{"host":"","environment":"","skip":["x"]}`, // no name: it does not read this computer
 	"password":              `{"current":"bad_one","new":"another long password"}`,

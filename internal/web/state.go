@@ -89,7 +89,7 @@ func (s *Server) everything(ctx context.Context, tx *sql.Tx, pic *picture, user 
 	part("support")(match.EvaluateSupport(ctx, tx, t, today))
 	part("sources")(sourcesState(ctx, tx, pic.lists, coverage))
 	part("custom_sources")(customState(ctx, tx, t.Inventory))
-	part("history")(history(ctx, tx))
+	part("history")(s.changes(ctx, tx, t, pic))
 	part("log")(lastActions(ctx, tx))
 	part("log_total")(logSummary(ctx, tx))
 	part("newer")(s.newer(ctx, tx))
@@ -197,6 +197,7 @@ type difference struct {
 	Version string `json:"version"`
 	Before  *int   `json:"before"`
 	Now     *int   `json:"now"`
+	Why     string `json:"why,omitempty"` // why it is no longer there
 }
 
 // history counts per day and tells what changed between the last two snapshots.

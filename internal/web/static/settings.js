@@ -39,6 +39,7 @@ ${s.paused ? `<p class="note">${t("Sugaar was opened with <code>--no-update</cod
 ${settingRow(t("Sources"), downloads() ? t("Which lists are used, copies of your own and your notices.") : t("All the public lists are turned off: there is nothing to update."), `<a class="button" href="#sources">${t("Open")}</a>`)}
 ${downloads() ? settingRow(t("Update the public lists"), scheduleText("updates"), change, "updates", [s.last_update > 0 ? t("Last: {date}", { date: whenAt(s.last_update) }) : "", next(s.next_update)].filter(Boolean).join(" · ")) : ""}
 ${local ? settingRow(t("Check this computer"), scheduleText("review"), change, "review", [t("Last: {date}", { date: moment(local.seen) }), next(s.next_review)].filter(Boolean).join(" · ")) : ""}
+${S.agents.list.some((a) => !a.local) ? settingRow(t("Reports of the other hosts"), esc(everyText(s.reports)), change, "reports", t("Each host can have its own, on its page.")) : ""}
 ${s.startup === null ? "" : settingRow(t("Open when this computer starts"), s.startup ? t("Yes, when you sign in to the computer.") : t("No"), s.startup ? t("Turn off") : t("Turn on"), "startup", t("It opens without showing the browser, to update the lists and receive reports."))}
 ${settingRow(t("Sign out without use"), t("After {time}", { time: minutes(s.idle) }), change, "use")}
 ${settingRow(t("Expiry proposed for decisions"), esc(months(s.expiry)), change, "use")}
@@ -103,6 +104,9 @@ const SETTINGS = {
   news() {
     edit("settings", null, t("New versions of Sugaar"), option("news", t("When to tell you"), Object.keys(NEWS).map((k) => [k, labelText(NEWS, k)]), S.settings.news)
       + `<p class="sub">${t("With «Never tell me», GitHub is not asked either.")}</p>`, (f) => ({ news: f.news }));
+  },
+  reports() {
+    edit("settings", null, t("Reports of the other hosts"), option("reports", t("Report"), S.settings.paces.map((n) => [String(n), everyText(n)]), String(S.settings.reports)) + PACE_HELP(), (f) => ({ reports: Number(f.reports) }));
   },
   use() {
     const s = S.settings;

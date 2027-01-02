@@ -122,6 +122,9 @@ document.addEventListener("click", (e) => {
   else if (d.sort) { const q = path().q, down = /cvss|epss|published/.test(d.sort), same = q.o === d.sort; setFilters({ o: d.sort, d: (same ? !q.d : down) ? "1" : "" }); joinList(() => $(`[data-sort=${d.sort}]`)?.focus()); }
   else if (d.setting?.includes(":")) { if (!d.setting.startsWith("add:remove:") || sure(b, txt("Click again to remove"))) ADDONS.act(d.setting); }
   else if (d.dismiss) submit("/api/news/dismiss", { version: d.dismiss }, txt("You will not be told about this version again."));
+  else if (d.ask) submit("/api/agents/ask", { host: d.ask }, txt("Asked. It arrives within five minutes, if the host is on."));
+  else if ("fixed" in d) exportFixed(d.fixed);
+  else if (d.setting?.startsWith("pace-")) editPace(d.setting.slice(5));
   else if (d.setting) SETTINGS[d.setting]();
   else if (d.env) environmentAction(b);
   else if ("clear" in d) location.hash = "vulnerabilities";

@@ -38,6 +38,8 @@ type kind[T comparable] struct {
 	id                      func(*T) *int64
 	// review checks what depends on how the row was before; nil if it is new.
 	review func(row, before *T) error
+	// after runs once a change is saved, with everything as it was.
+	after func(ctx context.Context, tx *sql.Tx, before model.All, row *T) error
 }
 
 var inventoryKind = kind[model.Row]{
@@ -52,6 +54,9 @@ var inventoryKind = kind[model.Row]{
 			before = &model.Row{Origin: f.Origin}
 		}
 		return cmp.Or(f.Respect(*before), f.Dates(*before, model.Today()))
+	},
+	after: func(ctx context.Context, tx *sql.Tx, before model.All, f *model.Row) error {
+		return recordFixed(ctx, tx, before, model.HostOf(*f, before.Hosts()), true)
 	},
 }
 
@@ -81,6 +86,7 @@ func edit[T comparable, P editable[T]](k kind[T]) change {
 			return action, detail, msg.E("The request is empty.")
 		}
 		var id int64
+		var before model.All
 		if p.Original != nil {
 			// It must still be as the person editing it saw it.
 			t, err := model.Read(ctx, tx)
@@ -90,7 +96,7 @@ func edit[T comparable, P editable[T]](k kind[T]) change {
 			if !slices.Contains(k.saved(t), *p.Original) {
 				return action, detail, model.ErrChange
 			}
-			id = *k.id(p.Original)
+			id, before = *k.id(p.Original), t
 		}
 		if p.Row == nil {
 			_, err := tx.ExecContext(ctx, "DELETE FROM "+k.table+" WHERE id=?", id)
@@ -110,7 +116,13 @@ func edit[T comparable, P editable[T]](k kind[T]) change {
 		if p.Original != nil {
 			action = k.changed
 		}
-		return action, k.describe(p.Row), P(p.Row).Save(ctx, tx)
+		if err := P(p.Row).Save(ctx, tx); err != nil {
+			return action, detail, err
+		}
+		if k.after != nil && p.Original != nil {
+			err = k.after(ctx, tx, before, p.Row)
+		}
+		return action, k.describe(p.Row), err
 	}
 }
 

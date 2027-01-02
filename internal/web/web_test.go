@@ -123,8 +123,8 @@ func TestNothingVisibleWithoutSession(t *testing.T) {
 	c := startTest(t)
 	c.enrolled()
 	paths := map[string]string{"/api/state": "GET", "/api/task": "GET", "/api/refresh": "GET", "/api/findings": "GET", "/api/refresh/findings": "GET", "/api/host": "GET",
-		"/api/refresh/host": "GET", "/api/findings/keys": "GET", "/api/findings/export": "GET", "/api/vulnerability": "GET"}
-	for _, r := range []string{"update", "password", "sources", "sources/custom", "sources/custom/remove", "import", "import/review", "log/export", "inventory", "inventory/batch", "decisions", "decisions/batch", "suspicions/review", "agents/open", "card", "agents/invite", "agents/invite/renew", "agents/remove", "agents/close", "local/review", "local/save", "language", "languages", "languages/include", "languages/remove", "settings", "settings/view", "settings/environments", "settings/startup", "quit", "addons", "addons/x/y"} {
+		"/api/refresh/host": "GET", "/api/findings/keys": "GET", "/api/findings/export": "GET", "/api/vulnerability": "GET", "/api/fixed": "GET", "/api/refresh/fixed": "GET", "/api/fixed/export": "GET"}
+	for _, r := range []string{"update", "password", "sources", "sources/custom", "sources/custom/remove", "import", "import/review", "log/export", "inventory", "inventory/batch", "decisions", "decisions/batch", "suspicions/review", "agents/open", "card", "agents/invite", "agents/invite/renew", "agents/remove", "agents/close", "agents/pace", "agents/ask", "local/review", "local/save", "language", "languages", "languages/include", "languages/remove", "settings", "settings/view", "settings/environments", "settings/startup", "quit", "addons", "addons/x/y"} {
 		paths["/api/"+r] = "POST"
 	}
 	for r, m := range paths {

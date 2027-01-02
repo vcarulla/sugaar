@@ -73,7 +73,8 @@ Una vez conectado, el código no hace falta: el vencimiento no lo desconecta.
 
 **¿Cómo se comunican?**
 Siempre llama el agente; Sugaar nunca entra al equipo. Manda nombres y versiones, y Sugaar solo responde si lo
-recibió o por qué no: no hay forma de darle órdenes. Solo se aceptan conexiones desde redes privadas.
+recibió o por qué no, y cuándo mandar los próximos: es lo único que se le puede decir. Solo se aceptan conexiones
+desde redes privadas.
 
 **¿Va cifrado?**
 Sí, con TLS 1.3. Además, cada punta comprueba quién es la otra: el agente solo le habla al Sugaar que creó el
@@ -123,8 +124,27 @@ cambió de sistema, le desaparecieron muchos programas o tiene versiones más vi
 explicación, y cada aviso dice cuál suele ser. Que no haya avisos no garantiza que el equipo diga la verdad.
 
 **¿Cada cuánto informa?**
-Al arrancar y cada seis o siete horas, con algo de azar para que no informen todos juntos. Si no llega a Sugaar,
+Al arrancar y cada seis o siete horas, con algo de azar para que no informen todos juntos. Se puede cambiar para todos en
+Configuración de Sugaar, y para uno solo en su ficha: desde cada 15 minutos hasta una vez por día. Si no llega a Sugaar,
 prueba al minuto y va espaciando los intentos hasta uno por hora.
+
+**¿Un equipo importante tiene que informar más seguido?**
+Solo si cambia mucho. Informar más seguido muestra antes lo que cambió en el equipo: un parche, un programa nuevo. Las
+vulnerabilidades nuevas no dependen de eso, porque se comparan con el último informe apenas se actualizan las listas. A un
+equipo que importa más, ponele importancia alta.
+
+**¿Cómo pido un informe ahora?**
+Con «Pedir informe», en Equipos. Sugaar nunca entra al equipo: su agente pregunta cada cinco minutos si alguien quiere uno,
+así que puede tardar hasta eso. Si el botón no está, el agente es de una versión anterior y hay que actualizarlo.
+
+**¿Cómo sé que algo se remedió?**
+Aparece en «Remediadas», en la ficha del equipo, con las dos versiones y la fecha, y en Cambios para todos juntos. Sugaar
+compara el equipo justo antes y justo después de cada informe, con las mismas listas. Por eso no cuentan como remediadas una
+decisión, un cambio en las listas públicas ni desconectar el equipo.
+
+**¿Por qué dice «A confirmar» o «Volvió a aparecer»?**
+«A confirmar»: el equipo pasó a otra versión de su sistema, y todavía no se bajó la lista de parches. «Volvió a aparecer»:
+estaba remediada, pero afecta de nuevo al equipo, por ejemplo porque se restauró una versión vieja.
 
 **¿Qué quiere decir «Reiniciar» en Pendiente?**
 Que el equipo ya instaló una actualización, pero sigue usando la versión anterior hasta que se reinicie. Sugaar solo

@@ -15,7 +15,7 @@ import (
 
 func agentHelp() help {
 	return help{
-		intro: []msg.M{msg.T("The agent reports the versions of this host. It takes no orders.")},
+		intro: []msg.M{msg.T("The agent reports the versions of this host. It can only be asked to do it now.")},
 		usage: msg.T("Usage: {command}", "command", "sugaar agent <command> [options]"),
 		commands: []command{
 			{"show", msg.T("shows what it would report, without sending anything")},
@@ -23,7 +23,7 @@ func agentHelp() help {
 			{"send", msg.T("reports now")},
 			{"uninstall", msg.T("removes it")},
 			{"join", msg.T("only connects it, without installing the service")},
-			{"run", msg.T("reports every six hours (used by the service)")},
+			{"run", msg.T("reports as often as Sugaar says (used by the service)")},
 		},
 	}
 }

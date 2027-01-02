@@ -72,7 +72,8 @@ can create another one or remove it. Once the host is connected, the code is no 
 
 **How do they communicate?**
 The agent always makes the call; Sugaar never enters the host. The agent sends names and versions, and Sugaar only answers
-whether it received them, or why not: there is no way to give it orders. Only connections from private networks are accepted.
+whether it received them, or why not, and when to send the next ones: that is all it can be told. Only connections from
+private networks are accepted.
 
 **Is it encrypted?**
 Yes, with TLS 1.3. Also, each end checks who the other one is: the agent only talks to the Sugaar that created the code, and
@@ -123,8 +124,27 @@ system changed, many programs disappeared or it has older versions than before. 
 each warning says what it usually is. No warnings does not guarantee that the host is telling the truth.
 
 **How often does it report?**
-When it starts and every six or seven hours, with some randomness so they do not all report at once. If it cannot reach
-Sugaar, it tries again after a minute and then waits longer each time, up to one try per hour.
+When it starts and every six or seven hours, with some randomness so they do not all report at once. You can change it for all
+of them in Sugaar settings, and for a single one on its page: from every 15 minutes to once a day. If it cannot reach Sugaar,
+it tries again after a minute and then waits longer each time, up to one try per hour.
+
+**Does an important host need to report more often?**
+Only if it changes a lot. Reporting more often shows sooner what changed on the host: a patch, a new program. New
+vulnerabilities do not depend on it, because they are compared with the last report as soon as the lists are updated. For a
+host that matters more, set its importance to high.
+
+**How do I ask for a report right now?**
+With "Ask for a report", in Hosts. Sugaar never enters the host: its agent asks every five minutes whether someone wants one,
+so it takes up to that long. If the button is missing, the agent is from an earlier version and has to be updated.
+
+**How do I know that something was fixed?**
+It appears under "What was fixed" on the page of the host, with both versions and the date, and in Changes for all of them.
+Sugaar compares the host right before and right after each report, with the same lists. So a decision, a change in the public
+lists or disconnecting the host do not count as fixed.
+
+**Why does it say "To be confirmed" or "It is back"?**
+"To be confirmed": the host moved to another version of its system, and its patch list has not been downloaded yet. "It is
+back": it was fixed, but it affects the host again, for example because an old version was restored.
 
 **What does "Restart" mean under Pending?**
 That the host already installed an update, but keeps using the previous version until it is restarted. Sugaar only tells you:

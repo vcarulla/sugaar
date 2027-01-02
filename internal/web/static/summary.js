@@ -36,14 +36,17 @@ ${restart.length ? `<p class="note">${t("A restart is needed to finish applying 
 };
 VIEWS.changes = () => {
   const { days, changes } = S.history;
+  const WHY = { fixed: m("Fixed: a host was updated"), decided: m("You decided on them"), lists: m("The public lists changed: the same version is no longer affected"), gone: m("The host or the product is no longer in the inventory") };
   const group = (title, f) => {
     const cs = changes.filter(f), g = {};
     for (const c of cs) (g[`${displayName(c.product)} ${c.version}`] ??= []).push(c);
-    return `<section class="panel"><h2>${title}: ${num(cs.length)}</h2>${Object.entries(g).map(([k, v]) => `<h3>${esc(k)} (${num(v.length)})</h3><p>${v.slice(0, 12).map((c) => `${P(c.now || c.before)} ${cveButton(c.cve)}`).join(" · ")}${v.length > 12 ? ` · ${t("and {n} more", { n: v.length - 12 })}` : ""}</p>`).join("") || `<p class="sub">${t("None.")}</p>`}</section>`;
+    const why = cs.some((c) => c.why) ? `<ul>${Object.keys(WHY).map((k) => [k, cs.filter((c) => c.why === k).length]).filter(([, n]) => n).map(([k, n]) => `<li>${label(WHY, k)}: <b>${num(n)}</b></li>`).join("")}</ul>` : "";
+    return `<section class="panel"><h2>${title}: ${num(cs.length)}</h2>${why}${Object.entries(g).map(([k, v]) => `<h3>${esc(k)} (${num(v.length)})</h3><p>${v.slice(0, 12).map((c) => `${P(c.now || c.before)} ${cveButton(c.cve)}`).join(" · ")}${v.length > 12 ? ` · ${t("and {n} more", { n: v.length - 12 })}` : ""}</p>`).join("") || `<p class="sub">${t("None.")}</p>`}</section>`;
   };
   const prev = days.at(-2)?.day, last = days.at(-1)?.day;
   return `<h1>${t("Changes")}</h1><p class="sub">${prev ? t("Comparison between {from} and {until}. A snapshot is saved each day the data is updated.", { from: date(prev), until: date(last) }) : t("The data has to be updated on two different days to compare.")}</p>
 ${evolution(days)}
+${fixedPanel()}
 ${prev ? group(t("New"), (c) => !c.before) + group(t("No longer present"), (c) => !c.now) + group(t("Changed priority"), (c) => c.before && c.now) : ""}
 <section class="panel"><h2>${t("History")}</h2><p class="sub">${t("Vulnerabilities by priority on each date, not repeated by host.")}</p>${table([t("Date"), "P1", "P2", "P3", "P4", "P5", t("Total")], [...days].reverse().map((d) => [esc(date(d.day)), ...d.n.map(num), num(allOf(d))]))}</section>`;
 };

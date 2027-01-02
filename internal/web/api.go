@@ -57,9 +57,11 @@ func (s *Server) private(m *http.ServeMux) {
 	for prefix, active := range map[string]bool{"/api/": true, "/api/refresh/": false} {
 		value("GET "+prefix+"findings", active, query(s.findings))
 		value("GET "+prefix+"host", active, query(s.hostFindings))
+		value("GET "+prefix+"fixed", active, query(s.fixed))
 	}
 	value("GET /api/findings/keys", true, query(s.findingKeys))
 	value("GET /api/findings/export", true, query(s.findingsExport))
+	value("GET /api/fixed/export", true, query(s.fixedExport))
 	value("GET /api/vulnerability", true, query(s.vulnerability))
 	value("GET /api/products", true, func(r *http.Request, _ string) (any, error) {
 		return feeds.Search(r.Context(), s.b, r.URL.Query().Get("q"))
@@ -110,6 +112,8 @@ func (s *Server) private(m *http.ServeMux) {
 	act("POST /api/agents/open", s.receiveReports)
 	act("POST /api/agents/close", s.pauseReports)
 	change("/api/agents/remove", removeAgent)
+	change("/api/agents/pace", changePace)
+	change("/api/agents/ask", s.askReport)
 	change("/api/suspicions/review", reviewSuspicion)
 
 	act("POST /api/settings", func(r *http.Request, user string) error {

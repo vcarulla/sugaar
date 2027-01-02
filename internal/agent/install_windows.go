@@ -123,7 +123,7 @@ func Install(ctx context.Context, code string, o Options) error {
 	var s *mgr.Service
 	err = insist(func() (err error) {
 		s, err = m.CreateService(service, target, mgr.Config{DisplayName: "Sugaar agent", StartType: mgr.StartAutomatic, DelayedAutoStart: true,
-			Description: "Reports the installed versions to Sugaar. It takes no orders.", ServiceStartName: `NT AUTHORITY\LocalService`,
+			Description: "Reports the installed versions to Sugaar. It can only be asked to do it now.", ServiceStartName: `NT AUTHORITY\LocalService`,
 			SidType: windows.SERVICE_SID_TYPE_UNRESTRICTED}, args...) // with a name of its own, for the permissions
 		return err
 	})

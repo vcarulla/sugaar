@@ -47,7 +47,7 @@ function lastReport(e) {
   const a = agentOf(e), inv = invitationOf(e);
   if (!a) return inv ? waiting(inv) : "—";
   if (!a.seen) return `<span class="et warn">${t("It has not reported yet")}</span>`;
-  return `<span class="nw">${moment(a.seen)}</span>${hoursSince(a.seen) > 24 ? `<span class="et warn">${t("No report for more than a day")}</span>` : ""}${a.notices.length ? `<small>${t("{n} notice|{n} notices", { n: a.notices.length })}</small>` : ""}`;
+  return `<span class="nw">${moment(a.seen)}</span>${hoursSince(a.seen) > silence(a) ? `<span class="et warn">${t("No report for more than {time}", { time: minutes(silence(a) * 60) })}</span>` : nextReport(a) ? `<small>${nextReport(a)}</small>` : ""}${a.notices.length ? `<small>${t("{n} notice|{n} notices", { n: a.notices.length })}</small>` : ""}`;
 }
 const daysOf = (secs) => Math.floor((Date.now() / 1000 - secs) / 86400);
 // Without the list of its system nothing can be said about its patches.
@@ -141,10 +141,11 @@ ${l.added.length ? `<details><summary>${t("{n} package has a new version, securi
 <section class="panel"><h2>${t("Host details")}</h2><p class="sub">${t("Optional. Importance changes the priorities; the rest is for you.")}</p><form id="f-host"><label for="m-importance">${t("Importance")}<select id="m-importance" name="importance">${Object.keys(IMPORTANCE).map((k) => `<option value="${k}"${k === f.importance ? " selected" : ""}>${label(IMPORTANCE, k)}</option>`).join("")}</select><small>${t("High raises the priority one step. Low lowers it one, except what is already exploited.")}</small></label>${environmentField("m-env", environmentOf(machine))}
 <label for="m-owner">${t("Owner")}<input id="m-owner" name="owner" maxlength="100" value="${esc(f.owner)}"></label><label for="m-note">${t("Note")}<textarea id="m-note" name="note" rows="3" maxlength="500">${esc(f.note)}</textarea><small>${t("Up to 500 characters. Do not write passwords.")}</small></label>
 <div class="footer"><button class="primary">${t("Save")}</button></div></form></section></div>
+${reportsPanel(machine.host)}
 <section class="panel"><h2>${t("Programs and services")}</h2>${table([t("Priority"), t("Product"), t("Version"), t("Exposure"), t("Vulnerabilities")], inv.map((i) => {
     const x = hs.filter((h) => h.kind === "product" && h.product === i.product && h.version === i.version && h.component === i.component);
     return { x, c: [x.length ? P(Math.min(...x.map((h) => h.priority))) : "—", `<b>${esc(displayName(i.product))}</b><small>${esc(i.component)}</small>`, `${esc(i.version)}${newOf(i)}`, label(EXPOSURE, i.exposure), x.length ? `<a href="${href("vulnerabilities", { product: i.product, place: i.component })}">${num(uniques(x))}</a>` : noVulns(i)] };
   }).sort((x, y) => y.x.length - x.x.length).map((x) => x.c))}
 ${noSupport.length ? `<h3>${t("End of support")}</h3><ul class="notices">${noSupport.map((s) => `<li>${s.base ? t("{system}, inside the {name} container", { system: s.base, name: displayName(s.product) }) : `${esc(displayName(s.product))} ${esc(s.version)}`}: ${supportText(s)}${s.upgrade && s.expired && !s.base ? `. ${t("It is best to move to {version}", { version: s.upgrade })}` : ""}</li>`).join("")}</ul>` : ""}</section>
-${machine.places.map(place).join("") || `<section class="panel"><h2>${t("System")}</h2><p class="sub">${mac ? t("{system}. Its vulnerabilities and those of the programs are above, in «Programs and services».", { system: raw(mac) }) : t("The packages of this host are not known yet. They are read when you connect it, from Hosts.")}</p></section>`}${reportOf(machine.host)}`;
+${machine.places.map(place).join("") || `<section class="panel"><h2>${t("System")}</h2><p class="sub">${mac ? t("{system}. Its vulnerabilities and those of the programs are above, in «Programs and services».", { system: raw(mac) }) : t("The packages of this host are not known yet. They are read when you connect it, from Hosts.")}</p></section>`}${fixedPanel(machine.host)}${reportOf(machine.host)}`;
 }

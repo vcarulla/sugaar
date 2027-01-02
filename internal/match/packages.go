@@ -18,6 +18,9 @@ import (
 // The kernel is evaluated apart: what matters is the running one, not those left installed.
 var isKernel = regexp.MustCompile(`^linux(-signed|-meta|-restricted-modules|-hwe|-lowlatency|-oem|$)`)
 
+// IsKernel tells whether a package is the kernel, which changes its name from one series to another.
+func IsKernel(pkg string) bool { return isKernel.MatchString(pkg) }
+
 type missing struct {
 	cve, pkg, version, fixed string
 	action                   string

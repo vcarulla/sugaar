@@ -28,13 +28,24 @@ const (
 	JoinPath   = "/v1/join"
 	ReportPath = "/v1/report"
 	RenewPath  = "/v1/renew"
+	CheckPath  = "/v1/check"
 	Port       = 8788
 
 	// Header with the server's current fingerprint, so that the agent knows when it changed.
 	Header = "Sugaar-Identity"
+	// Minutes between reports. The agent sends it empty to say that it understands it.
+	PaceHeader = "Sugaar-Every"
+	// Present when a person asked for a report now.
+	AskedHeader = "Sugaar-Asked"
 	// IdentityLife is how often each end renews its own.
 	IdentityLife = 90 * 24 * time.Hour
 )
+
+// Paces are the minutes between reports that can be chosen. Neither end accepts anything else.
+var Paces = []int{15, 60, 360, 720, 1440}
+
+// DefaultPace is the one of an agent that was told nothing.
+const DefaultPace = 360
 
 // IsFingerprint tells whether the text looks like one.
 func IsFingerprint(s string) bool { return fingerprintShape.MatchString(s) }

@@ -122,6 +122,18 @@ INSERT OR IGNORE INTO language SELECT 'es', '' WHERE EXISTS (SELECT 1 FROM user)
 `, `
 -- Add-ons chosen here and what each one keeps. The row with an empty key says that it was added.
 CREATE TABLE addon(name TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY(name, key)) WITHOUT ROWID;
+`, `
+-- What stopped affecting each place, once its host showed it. It stays forever, once for each vulnerability.
+-- by_hand: a person typed the new version, instead of the host reporting it. new: empty if it was uninstalled.
+-- waiting: the patch list of its new system is missing. back: day it was seen again.
+CREATE TABLE fixed(component TEXT NOT NULL, kind TEXT NOT NULL, product TEXT NOT NULL, cve TEXT NOT NULL,
+  host TEXT NOT NULL, old TEXT NOT NULL, new TEXT NOT NULL, priority INT NOT NULL, kev INT NOT NULL, time TEXT NOT NULL,
+  by_hand INT NOT NULL, waiting INT NOT NULL, back TEXT NOT NULL DEFAULT '', PRIMARY KEY(component, kind, product, cve)) WITHOUT ROWID;
+CREATE INDEX fixed_time ON fixed(time);
+CREATE INDEX fixed_host ON fixed(host);
+-- every: minutes between reports of a host, 0 for the same as the others. asked: when a person asked for one that
+-- has not arrived. listens: its agent knows how to ask about both.
+CREATE TABLE pace(host TEXT PRIMARY KEY, every INT NOT NULL DEFAULT 0, asked INT NOT NULL DEFAULT 0, listens INT NOT NULL DEFAULT 0);
 `}
 )
 

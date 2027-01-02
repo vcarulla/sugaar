@@ -259,6 +259,9 @@ func snapshotOf(ctx context.Context, b *vault.Vault, today string) error {
 		if err != nil {
 			return err
 		}
+		if err := settleFixed(ctx, tx, t, hs, "", today); err != nil {
+			return err
+		}
 		return saveSnapshot(ctx, tx, hs, today)
 	})
 }

@@ -18,7 +18,7 @@ import (
 // other using the new one, so an interruption at any point does not lock a host out.
 
 // How long Sugaar must be open before giving up on a host that did not switch to the new one.
-// Agents report every seven hours and a bit at most.
+// By default agents report every seven hours and a bit at most; see stragglers for the others.
 const stragglersWait = 8 * time.Hour
 
 // renewalWait between two identities of the same host. Each one stays in the log.
@@ -142,7 +142,11 @@ func (s *Server) renewIdentity(ctx context.Context, today time.Time, opened time
 				}
 			}
 		}
-		if today.Sub(from) < channel.IdentityLife || previous != "" && opened < stragglersWait {
+		wait, err := stragglers(ctx, tx)
+		if err != nil {
+			return err
+		}
+		if today.Sub(from) < channel.IdentityLife || previous != "" && opened < wait {
 			return nil
 		}
 		fresh, err := channel.NewIdentity()
@@ -157,6 +161,18 @@ func (s *Server) renewIdentity(ctx context.Context, today time.Time, opened time
 		return err
 	}
 	return s.loadIdentities(ctx)
+}
+
+// stragglers is how long to wait for the hosts that have not switched: more than the slowest one takes to report.
+func stragglers(ctx context.Context, q vault.Querier) (time.Duration, error) {
+	o, err := readOptions(ctx, q)
+	if err != nil {
+		return 0, err
+	}
+	var slowest int
+	err = q.QueryRowContext(ctx, `SELECT coalesce(max(CASE WHEN coalesce(every, 0)=0 THEN ?1 ELSE every END), 0)
+		FROM agent LEFT JOIN pace USING(host) WHERE fingerprint<>'local'`, o.Reports).Scan(&slowest)
+	return max(stragglersWait, time.Duration(slowest)*time.Minute*6/5+30*time.Minute), err
 }
 
 var notConnected = denied(msg.T("This host is not connected to Sugaar."))
