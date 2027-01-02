@@ -1,6 +1,7 @@
 // Package i18n reads the language files, the built-in ones and those each installation adds.
 //
-// A file has a code, a name and the messages: for each English text, its translation. If the text
+// A file has a code, a name, the version of Sugaar whose texts it was made with and the messages: for each English text,
+// its translation. If the text
 // changes with a number, the translation is an object with the plural forms of that language
 // (zero, one, two, few, many, other), as in Unicode CLDR. What is missing is shown in English.
 package i18n
@@ -18,6 +19,7 @@ import (
 
 	"github.com/vcarulla/sugaar/internal/msg"
 	"github.com/vcarulla/sugaar/internal/texts"
+	"github.com/vcarulla/sugaar/internal/version"
 )
 
 //go:embed locales
@@ -57,28 +59,38 @@ func (f *Forms) UnmarshalJSON(b []byte) error {
 }
 
 type Language struct {
-	Code     string           `json:"code"` // "fr", "pt-BR"
-	Name     string           `json:"name"` // in that language: "Português"
+	Code     string           `json:"code"`              // "fr", "pt-BR"
+	Name     string           `json:"name"`              // in that language: "Português"
+	Version  string           `json:"version,omitempty"` // of Sugaar, whose texts it was made with; empty if it does not say
 	Messages map[string]Forms `json:"messages"`
 }
 
-// IDs are all the texts of the program, in English.
-var IDs = func() []string {
+// english is the list of all the texts, with the version of Sugaar they belong to.
+type english struct {
+	Code    string   `json:"code"`
+	Name    string   `json:"name"`
+	Version string   `json:"version"`
+	Texts   []string `json:"texts"`
+}
+
+var source = func() (e english) {
 	b, err := locales.ReadFile("locales/en.json")
 	if err != nil {
 		panic(err)
 	}
-	var ids []string
-	if err := json.Unmarshal(b, &ids); err != nil {
+	if err := json.Unmarshal(b, &e); err != nil {
 		panic("language list: " + err.Error())
 	}
-	return ids
+	return e
 }()
+
+// IDs are all the texts of the program, in English.
+var IDs = source.Texts
 
 // BuiltIn languages come with the program, by code. English has no messages: it is the text itself. The page only
 // offers the others once someone adds them to the installation.
 var BuiltIn = func() map[string]Language {
-	m := map[string]Language{Default: {Code: Default, Name: "English", Messages: map[string]Forms{}}}
+	m := map[string]Language{Default: {Code: Default, Name: source.Name, Version: source.Version, Messages: map[string]Forms{}}}
 	fs, err := locales.ReadDir("locales")
 	if err != nil {
 		panic(err)
@@ -126,6 +138,9 @@ func Read(raw []byte) (Language, int, error) {
 	if l.Name = texts.Clean(l.Name); l.Name == "" || utf8.RuneCountInString(l.Name) > 60 {
 		return l, 0, msg.E("The language name is missing or longer than 60 characters.")
 	}
+	if _, ok := version.ReadRelease(l.Version); l.Version != "" && !ok {
+		return l, 0, msg.E("The version in the file must be that of a Sugaar, such as {example}.", "example", source.Version)
+	}
 	known := map[string]bool{}
 	for _, id := range IDs {
 		known[id] = true
@@ -165,15 +180,26 @@ func Current(l Language) Language {
 }
 
 // Template is a file to fill in: every text, still without a translation.
-func Template() Language {
-	l := Language{Code: "xx", Name: "", Messages: map[string]Forms{}}
+func Template() Language { return Complete(Language{Code: "xx"}) }
+
+// Complete is the file to go on translating: every text of this version, with the missing ones empty. English, the one
+// to look at, has its own.
+func Complete(l Language) Language {
+	all := map[string]Forms{}
 	for _, id := range IDs {
-		f := Forms{"other": ""}
-		if strings.Contains(id, "|") {
-			f["one"] = ""
+		f, has := l.Messages[id]
+		if !has {
+			one, many, plural := strings.Cut(id, "|")
+			if l.Code != Default {
+				one, many = "", ""
+			}
+			if f = (Forms{"other": one}); plural {
+				f = Forms{"one": one, "other": many}
+			}
 		}
-		l.Messages[id] = f
+		all[id] = f
 	}
+	l.Messages, l.Version = all, source.Version
 	return l
 }
 

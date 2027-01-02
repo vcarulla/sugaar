@@ -24,6 +24,12 @@ No. Se revisa sola al abrir Sugaar y cada seis horas, como los demás, o cuando 
 Con el instalador de tu sistema: deja Sugaar con su ícono, solo para vos y sin permisos de administrador. El aviso aparece porque
 los instaladores todavía no están firmados, y Windows y macOS no conocen al autor.
 
+<a id="instalar-en-una-mac"></a>**¿Cómo lo abro en una Mac la primera vez?**
+macOS no lo deja arrancar hasta que lo permitas. Abrilo desde Aplicaciones, apretá **Listo** en el aviso, entrá en Configuración del
+Sistema > Privacidad y seguridad > Seguridad y elegí abrirlo de todos modos, al lado de Sugaar. Es una sola vez: al actualizarlo
+desde su propio aviso no lo vuelve a pedir. El archivo `LEER PRIMERO` que viene en el instalador tiene estos pasos, con un botón
+que abre esa pantalla.
+
 **Cerré la pestaña. ¿Sugaar sigue abierto?**
 Sí: sigue actualizando las listas y recibiendo informes. Su ícono queda junto al reloj (en la barra de menús, en Mac): un clic
 vuelve a abrir la página y el otro botón muestra el menú. Para cerrarlo del todo, usá Cerrar Sugaar en ese menú o en el que lleva

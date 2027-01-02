@@ -61,7 +61,7 @@ always give the same result for the same data. How they were chosen and how well
 | System | File | Then |
 |---|---|---|
 | Windows | `sugaar-setup-<version>-windows-amd64.exe` | Open it |
-| macOS | `sugaar-<version>-macos.dmg` | Drag Sugaar to Applications |
+| macOS | `sugaar-<version>-macos.dmg` | Drag Sugaar to Applications, and [allow it once](docs/FAQ.md#installing-on-a-mac) |
 | Linux | `sugaar-<version>-linux-amd64.tar.gz` | Unpack it and run `./sugaar install` |
 
 **2. Open Sugaar.** It opens in your browser and asks you to create a user. That user only exists on your computer.

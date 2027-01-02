@@ -18,7 +18,8 @@ import (
 type languageInfo struct {
 	Code       string `json:"code"`
 	Name       string `json:"name"`
-	Custom     bool   `json:"custom"` // added to this installation
+	Version    string `json:"version"` // of Sugaar, whose texts it was made with
+	Custom     bool   `json:"custom"`  // added to this installation
 	Translated int    `json:"translated"`
 	Total      int    `json:"total"`
 }
@@ -28,7 +29,7 @@ func info(l i18n.Language, custom bool) languageInfo {
 	if l.Code == i18n.Default {
 		n = len(i18n.IDs)
 	}
-	return languageInfo{l.Code, l.Name, custom, n, len(i18n.IDs)}
+	return languageInfo{l.Code, l.Name, l.Version, custom, n, len(i18n.IDs)}
 }
 
 // addedLanguages by code. Those that come with the program are kept without texts, so that they are always the
@@ -106,23 +107,25 @@ func (s *Server) languages(m *http.ServeMux) {
 		}
 		respond(w, http.StatusOK, sorted(out))
 	})
-	m.HandleFunc("GET /api/languages/{code}", func(w http.ResponseWriter, r *http.Request) {
-		added, err := addedLanguages(r.Context(), s.b)
-		if err != nil {
-			fail(w, err)
-			return
-		}
-		code := r.PathValue("code")
-		l, has := added[code]
-		if code == i18n.Default {
-			l, has = i18n.BuiltIn[code], true
-		}
-		if !has {
-			respond(w, http.StatusNotFound, map[string]any{"error": msg.T("That language is not here.")})
-			return
-		}
-		respond(w, http.StatusOK, l)
-	})
+	// one answers with a language that is here, as show leaves it.
+	one := func(path string, show func(i18n.Language) i18n.Language) {
+		m.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
+			added, err := addedLanguages(r.Context(), s.b)
+			if err != nil {
+				fail(w, err)
+				return
+			}
+			added[i18n.Default] = i18n.BuiltIn[i18n.Default]
+			l, has := added[r.PathValue("code")]
+			if !has {
+				respond(w, http.StatusNotFound, map[string]any{"error": msg.T("That language is not here.")})
+				return
+			}
+			respond(w, http.StatusOK, show(l))
+		})
+	}
+	one("GET /api/languages/{code}", func(l i18n.Language) i18n.Language { return l })
+	one("GET /api/languages/{code}/file", i18n.Complete)
 	m.HandleFunc("GET /api/languages/template", func(w http.ResponseWriter, _ *http.Request) {
 		respond(w, http.StatusOK, i18n.Template())
 	})

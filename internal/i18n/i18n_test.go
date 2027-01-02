@@ -14,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/vcarulla/sugaar/internal/msg"
+	"github.com/vcarulla/sugaar/internal/version"
 )
 
 var (
@@ -91,7 +92,7 @@ func TestLanguagesAreComplete(t *testing.T) {
 		e := json.NewEncoder(&b)
 		e.SetEscapeHTML(false)
 		e.SetIndent("", " ")
-		if err := e.Encode(ids); err != nil {
+		if err := e.Encode(english{Default, "English", version.Program, ids}); err != nil {
 			t.Fatal(err)
 		}
 		if err := os.WriteFile("locales/en.json", b.Bytes(), 0o644); err != nil {
@@ -111,9 +112,15 @@ func TestLanguagesAreComplete(t *testing.T) {
 			}
 		}
 	}
+	if source.Version != version.Program {
+		t.Errorf("en.json is from %s and the program is %s: rewrite it", source.Version, version.Program)
+	}
 	for code, l := range BuiltIn {
 		if code == Default {
 			continue
+		}
+		if l.Version != version.Program {
+			t.Errorf("%s: it says %q: once it is complete, write %s", code, l.Version, version.Program)
 		}
 		raw, _ := locales.ReadFile("locales/" + code + ".json")
 		if _, unknown, err := Read(raw); err != nil || unknown > 0 {
@@ -159,12 +166,27 @@ func TestRead(t *testing.T) {
 		{`{"code":"FR","name":"x","messages":{}}`, "code"},
 		{`{"code":"fr","name":" ","messages":{}}`, "name"},
 		{`{"code":"fr","name":"` + strings.Repeat("x", 61) + `","messages":{}}`, "name"},
+		{`{"code":"fr","name":"x","version":"<b>","messages":{}}`, "version"},
+		{`{"code":"fr","name":"x","version":1,"messages":{}}`, "not a language file"},
 		{`[]`, "not a language file"}, {``, "not a language file"}, {"\xff\xfe", "UTF-8"},
 		{strings.Repeat(" ", MaxFile+1), "too large"},
 	} {
 		if _, _, err := Read([]byte(x.file)); err == nil || !strings.Contains(err.Error(), x.want) {
 			t.Errorf("%.80s: %v", x.file, err)
 		}
+	}
+	// The file to go on translating keeps what there is, says its version and can be sent back.
+	l.Version = "0.1.0"
+	whole := Complete(l)
+	if whole.Version != source.Version || len(whole.Messages) != 3 || whole.Messages["Hi {name}"]["other"] != "Salut {name}" || whole.Messages["Press <b>x</b>"]["other"] != "" {
+		t.Error(whole)
+	}
+	back, _ := json.Marshal(whole)
+	if again, _, err := Read(back); err != nil || len(again.Messages) != 2 || again.Version != source.Version {
+		t.Error(again, err)
+	}
+	if en := Complete(Language{Code: Default}); en.Messages["{n} row|{n} rows"]["one"] != "{n} row" || en.Messages["{n} row|{n} rows"]["other"] != "{n} rows" {
+		t.Error(en)
 	}
 	// A template sent back as it came is valid, with nothing translated.
 	tpl := Template()

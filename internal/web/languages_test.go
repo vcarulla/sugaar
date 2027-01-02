@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/vcarulla/sugaar/internal/i18n"
+	"github.com/vcarulla/sugaar/internal/version"
 )
 
 func (c *client) languages() (list []languageInfo) {
@@ -58,6 +59,11 @@ func TestLanguages(t *testing.T) {
 		t.Error("the template is not complete")
 	}
 
+	if d := c.expect(200, "GET", "/api/languages/en/file", ""); d["version"] != version.Program || d["messages"].(map[string]any)["Unknown action."] != "Unknown action." {
+		t.Error("English is not a guide:", d["version"])
+	}
+	x.expect(404, "GET", "/api/languages/fr/file", "")
+
 	good := file("fr", "Français", `"Unknown action.":"Action inconnue.","{n} row|{n} rows":{"one":"{n} ligne","other":"{n} lignes"},"Not from this version":"x"`)
 	d := c.expect(200, "POST", "/api/languages", good)
 	if d["translated"] != 2.0 || d["unknown"] != 1.0 {
@@ -75,6 +81,10 @@ func TestLanguages(t *testing.T) {
 	}
 	if d := x.expect(200, "GET", "/api/languages/fr", ""); d["messages"].(map[string]any)["Unknown action."] != "Action inconnue." {
 		t.Error("a rejected file touched the previous one", d)
+	}
+
+	if d := x.expect(200, "GET", "/api/languages/fr/file", ""); len(d["messages"].(map[string]any)) != len(i18n.IDs) || d["version"] != version.Program {
+		t.Error("the file to go on translating is not complete")
 	}
 
 	// Each person has their own.

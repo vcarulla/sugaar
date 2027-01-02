@@ -24,6 +24,11 @@ No. It checks itself when Sugaar opens and every six hours, like the others, or 
 With the installer for your system: it leaves Sugaar with its icon, only for you and without administrator rights. The warning
 appears because the installers are not signed yet, so Windows and macOS do not know the author.
 
+<a id="installing-on-a-mac"></a>**How do I open it on a Mac the first time?**
+macOS does not let it start until you allow it. Open it from Applications, press **Done** in the warning, go to System Settings >
+Privacy & Security > Security and press **Open Anyway** next to Sugaar. It is only once: updating it from its own notice does not
+ask again. The file `READ FIRST` inside the installer has these steps, with a button that opens that screen.
+
 **I closed the tab. Is Sugaar still open?**
 Yes: it keeps updating the lists and receiving reports. Its icon stays next to the clock (in the menu bar on a Mac): a click
 opens the page again, and the other button shows the menu. To close it for real, use Close Sugaar in that menu or in the one

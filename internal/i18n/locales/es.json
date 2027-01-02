@@ -1,6 +1,7 @@
 {
  "code": "es",
  "name": "Español",
+ "version": "0.1.3",
  "messages": {
   "(eu.) Before the storm.": "(eu.) Antes de la tormenta.",
   "(no command)": "(sin comando)",
@@ -261,6 +262,7 @@
   "ERROR {err}": "ERROR {err}",
   "Each dot is a CVE; those that coincide are drawn once. Higher up, more likely to be exploited within 30 days. Further right, more severe.": "Cada punto es una CVE; las que coinciden se dibujan una sola vez. Arriba, más probable que la exploten en 30 días. A la derecha, más grave.",
   "Each dot is a day with data. It can go up without anyone having touched anything: new vulnerabilities are published every day.": "Cada punto es un día con datos. Puede subir sin que nadie haya tocado nada: se publican vulnerabilidades nuevas todos los días.",
+  "Each file says the version of Sugaar it was made for. A downloaded one already has every text of this version: the missing ones are empty. Open it or the template, write each translation next to its English text and add the file here. What is missing is shown in English. Keep the words between braces, such as {example}, as they are.": "Cada archivo dice para qué versión de Sugaar se hizo. Uno que bajes ya trae todos los textos de esta versión: los que faltan están vacíos. Abrilo, o abrí la plantilla, escribí cada traducción al lado de su texto en inglés y agregá el archivo acá. Lo que falte se ve en inglés. Dejá como están las palabras entre llaves, como {example}.",
   "Each person chooses theirs in User settings.": "Cada persona elige el suyo en Configuración de usuario.",
   "Each thing is told once, while Sugaar is open. What was already there is not told.": "Cada cosa se avisa una vez, mientras Sugaar esté abierto. Lo que ya estaba no se avisa.",
   "Edit": "Editar",
@@ -420,6 +422,7 @@
   "It does not affect you; for example, you do not use the part that fails. The expiry date is optional.": "No te afecta; por ejemplo, no usás la parte que falla. El vencimiento es opcional.",
   "It does not come from the lists: it is saved without being assessed.": "No sale de las listas: se guarda sin evaluar.",
   "It does not look like any published version of this product. Is it spelled correctly?": "No se parece a ninguna versión publicada de este producto. ¿Está bien escrita?",
+  "It does not say which version it was made for": "No dice para qué versión se hizo",
   "It expired on {when} without being used. Create a new one.": "Venció el {when} sin usarse. Creá uno nuevo.",
   "It expires in {time}": "Vence en {time}",
   "It fixes security problems.": "Corrige problemas de seguridad.",
@@ -506,10 +509,6 @@
   "Language added.": "Idioma agregado.",
   "Language of the messages": "Idioma de los mensajes",
   "Language removed.": "Idioma quitado.",
-  "Language: {n} of {total} text translated|Language: {n} of {total} texts translated": {
-   "one": "Idioma: {n} de {total} texto traducido",
-   "other": "Idioma: {n} de {total} textos traducidos"
-  },
   "Languages": "Idiomas",
   "Last load": "Última carga",
   "Last one delivered: {date}": "Último entregado: {date}",
@@ -537,6 +536,7 @@
   "Low": "Baja",
   "Low impact": "Bajo",
   "Low privileges": "Bajos",
+  "Made for Sugaar {version}": "Hecho para Sugaar {version}",
   "Mail server": "Servidor de correo",
   "Many programs disappeared": "Desaparecieron muchos programas",
   "Many providers ask for a password created for applications, not the usual one. It is kept encrypted and not shown again.": "Muchos proveedores piden una contraseña creada para aplicaciones, no la de siempre. Se guarda cifrada y no se vuelve a mostrar.",
@@ -652,7 +652,6 @@
   "Open Sugaar to see everything.": "Abrí Sugaar para ver todo.",
   "Open it from its icon, like any other application.": "Abrilo desde su ícono, como cualquier otra aplicación.",
   "Open it from its icon. Your data is safe.": "Abrilo desde su ícono. Tus datos están a salvo.",
-  "Open the template, write each translation next to its English text and add the file here. What is missing is shown in English. Keep the words between braces, such as {example}, as they are.": "Abrí la plantilla, escribí cada traducción al lado de su texto en inglés y agregá el archivo acá. Lo que falte se muestra en inglés. Dejá como están las palabras entre llaves, por ejemplo {example}.",
   "Open when this computer starts": "Abrir al iniciar esta computadora",
   "Optional. Importance changes the priorities; the rest is for you.": "Opcional. La importancia cambia las prioridades; lo demás es para vos.",
   "Optional. They come with Sugaar, and nothing of one runs until you add it. They need no restart.": "Opcionales. Vienen con Sugaar, y nada de ellos funciona hasta que los agregás. No hace falta reiniciar.",
@@ -1058,6 +1057,7 @@
   "The time does not exist or is not written as hours:minutes.": "La hora no existe o no está escrita como horas:minutos.",
   "The user name must have between 2 and 64 letters or numbers.": "El usuario tiene que tener entre 2 y 64 letras o números.",
   "The user or the password is not correct.": "El usuario o la contraseña no son correctos.",
+  "The version in the file must be that of a Sugaar, such as {example}.": "La versión del archivo tiene que ser la de un Sugaar, como {example}.",
   "The version must contain a number, like 2.4.62 or X14.3, or be «?».": "La versión tiene que tener un número, como 2.4.62 o X14.3, o ser «?».",
   "The version was typed by hand": "La versión se escribió a mano",
   "There are already {max} languages, which is the limit. Remove one first.": "Ya hay {max} idiomas, que es el máximo. Quitá uno primero.",
@@ -1182,6 +1182,7 @@
   "Unusual things in what the hosts report. There is almost always an explanation. Having no notices does not guarantee that a host is telling the truth.": "Cosas fuera de lo común en lo que informan los equipos. Casi siempre tienen explicación. Que no haya avisos no garantiza que un equipo diga la verdad.",
   "Up to 500 characters. Do not write passwords.": "Hasta 500 caracteres. No escribas contraseñas.",
   "Up to date": "Al día",
+  "Up to date with Sugaar {version}": "Al día con Sugaar {version}",
   "Up to {n} addresses, separated by commas.": "Hasta {n} direcciones, separadas por comas.",
   "Update": "Actualizar",
   "Update package lists": "Actualizar listas de paquetes",
@@ -1705,6 +1706,10 @@
   "{n} text is not from this version of Sugaar and was left out.|{n} texts are not from this version of Sugaar and were left out.": {
    "one": "{n} texto no es de esta versión de Sugaar y quedó afuera.",
    "other": "{n} textos no son de esta versión de Sugaar y quedaron afuera."
+  },
+  "{n} text missing|{n} texts missing": {
+   "one": "falta {n} texto",
+   "other": "faltan {n} textos"
   },
   "{n} time|{n} times": {
    "one": "{n} vez",

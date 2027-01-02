@@ -59,7 +59,7 @@ datos dan siempre el mismo resultado. Cómo se eligieron y qué tan bien funcion
 | Sistema | Archivo | Después |
 |---|---|---|
 | Windows | `sugaar-setup-<versión>-windows-amd64.exe` | Abrilo |
-| macOS | `sugaar-<versión>-macos.dmg` | Arrastrá Sugaar a Aplicaciones |
+| macOS | `sugaar-<versión>-macos.dmg` | Arrastrá Sugaar a Aplicaciones, y [permitilo una vez](docs/FAQ.es.md#instalar-en-una-mac) |
 | Linux | `sugaar-<versión>-linux-amd64.tar.gz` | Descomprimilo y corré `./sugaar install` |
 
 **2. Abrí Sugaar.** Se abre en el navegador y te pide crear un usuario, que solo existe en tu computadora.

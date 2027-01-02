@@ -143,10 +143,10 @@ const ADDONS = {
     paint();
   },
   panels() {
-    const xs = S.addons, s = S.settings, whole = (l) => l.translated >= l.total;
+    const xs = S.addons, s = S.settings;
     const ls = [...languages.filter((l) => l.custom), ...s.languages].sort((a, b) => a.name.localeCompare(b.name, locale));
     return `<section class="panel"><h2>${t("Add-ons")}</h2><p class="sub">${t("Optional. They come with Sugaar, and nothing of one runs until you add it. They need no restart.")}</p>
-${ls.map((l) => settingRow(esc(l.name), whole(l) ? t("Language") : t("Language: {n} of {total} text translated|Language: {n} of {total} texts translated", { n: l.translated, total: l.total }), l.custom ? t("Remove") : t("Add"), `language:${l.custom ? "remove" : "add"}:${esc(l.code)}`, l.custom ? t("Each person chooses theirs in User settings.") : "")).join("")}
+${ls.map((l) => settingRow(esc(l.name), `${t("Language")} · ${languageAge(l)}`, l.custom ? t("Remove") : t("Add"), `language:${l.custom ? "remove" : "add"}:${esc(l.code)}`, l.custom ? t("Each person chooses theirs in User settings.") : "")).join("")}
 ${xs.map((a) => settingRow(esc(a.name), esc(a.what), a.added ? t("Remove") : t("Add"), `add:${a.added ? "remove" : "add"}:${esc(a.id)}`, a.added ? t("Removing it deletes everything it kept.") : "")).join("")}
 ${settingRow(t("Another language"), t("Translate it yourself, or add a file someone gave you."), t("Open"), "languages")}</section>
 ${xs.filter((a) => a.added && this.parts[a.id]).map((a) => `<section class="panel"><h2>${esc(a.name)}</h2>${this.parts[a.id].panel()}</section>`).join("")}`;

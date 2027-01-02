@@ -7,6 +7,7 @@ Add-ons > **Another language**: it has every English text, ready to fill in. Whe
 {
   "code": "fr",
   "name": "Français",
+  "version": "0.1.3",
   "messages": {
     "Close": "Fermer",
     "{n} row|{n} rows": { "one": "{n} ligne", "other": "{n} lignes" }
@@ -16,6 +17,8 @@ Add-ons > **Another language**: it has every English text, ready to fill in. Whe
 
 - `code`: the language, and the region if it matters: `fr`, `pt-BR`.
 - `name`: how the language is called in that language, up to 60 characters.
+- `version`: the version of Sugaar whose texts it was made with. It comes in the template and in every file you download, and
+  Sugaar shows it next to how many texts are missing. It can be left out.
 - `messages`: for each English text, its translation. **Do not change the English side**: it is how Sugaar finds the text.
 
 ## Rules
@@ -29,6 +32,12 @@ Add-ons > **Another language**: it has every English text, ready to fill in. Whe
 
 If something breaks these rules, the whole file is rejected, and Sugaar lists the first problems. A file can be up to 2 MB.
 It is only read as text: it cannot run code.
+
+## Bringing one up to date
+
+English is always complete, and says up to which version. In **Another language**, download yours: it keeps what was
+translated, adds the texts that are new, still empty, and says the current version. Download English too if you want to see
+every text with its own. Fill in the empty ones and add the file again.
 
 ## Plurals
 
@@ -45,8 +54,8 @@ object with the forms your language uses, named as in
 
 They live in `internal/i18n/locales/<code>.json`, with this same format, and are part of the program. Except for English, someone has to add them in
 Sugaar settings > Add-ons before the page offers them. English has no
-translations: `en.json` is the list of all the texts. A test checks that Spanish is
-complete, so a new text in the code also needs its Spanish.
+translations: `en.json` is the list of all the texts, with its version. A test checks that the others are complete and say that
+same version, so a new text in the code also needs its Spanish. The version is in `internal/version/program.go`.
 
 To propose a new built-in language, add its file to that folder and run `go test ./...`. The command line only has these
 languages, and only tells `one` from `other`: a language with more forms also needs a change in `internal/i18n/i18n.go`.

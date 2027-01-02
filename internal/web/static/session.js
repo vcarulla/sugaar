@@ -83,13 +83,16 @@ function editLanguage() {
     show(S, txt("Saved.")); poll();
   });
 }
+// How far a language is up to date: English always is, and says up to which version.
+const languageAge = (l) => (l.translated >= l.total ? t("Up to date with Sugaar {version}", { version: languages.find((x) => x.code === "en").version })
+  : [l.version ? t("Made for Sugaar {version}", { version: l.version }) : t("It does not say which version it was made for"), t("{n} text missing|{n} texts missing", { n: l.total - l.translated })].join(" · "));
 function manageLanguages(done = "") {
   const e = $("#editor");
-  const row = (l, about, buttons) => [`<b lang="${esc(l.code)}">${esc(l.name)}</b><small>${esc(l.code)} · ${about}</small>`, t("{n} of {total} text|{n} of {total} texts", { n: l.translated, total: l.total }), `<div class="footer">${buttons}</div>`];
+  const row = (l, about, buttons) => [`<b lang="${esc(l.code)}">${esc(l.name)}</b><small>${esc(l.code)} · ${about}</small><small>${languageAge(l)}</small>`, t("{n} of {total} text|{n} of {total} texts", { n: l.translated, total: l.total }), `<div class="footer">${buttons}</div>`];
   e.innerHTML = `<h2>${t("Languages")}</h2>
 ${table([t("Language"), t("Translated"), ""], [...languages.map((l) => row(l, l.custom ? t("Added") : t("Default"), `<button type="button" data-get="${esc(l.code)}" aria-label="${t("Download {name}", { name: l.name })}">${t("Download")}</button>${l.custom ? `<button type="button" data-forget="${esc(l.code)}">${t("Remove")}</button>` : ""}`)),
     ...S.settings.languages.map((l) => row(l, t("Comes with Sugaar, not added"), `<button type="button" class="primary" data-include="${esc(l.code)}" aria-label="${t("Add {name}", { name: l.name })}">${t("Add")}</button>`))])}
-<h3>${t("Another language")}</h3><p class="sub">${t("Open the template, write each translation next to its English text and add the file here. What is missing is shown in English. Keep the words between braces, such as {example}, as they are.", { example: raw("<code>{host}</code>") })}</p>
+<h3>${t("Another language")}</h3><p class="sub">${t("Each file says the version of Sugaar it was made for. A downloaded one already has every text of this version: the missing ones are empty. Open it or the template, write each translation next to its English text and add the file here. What is missing is shown in English. Keep the words between braces, such as {example}, as they are.", { example: raw("<code>{host}</code>") })}</p>
 <label for="y-file">${t("Add a language file")}<input id="y-file" type="file" accept=".json,application/json"></label><div class="toolbar"><button type="button" data-get="template">${t("Download template")}</button></div>
 <p class="note" id="y-done" role="status"${done ? "" : " hidden"}>${esc(done)}</p><p class="error" role="alert" hidden></p><div class="footer"><button type="button" class="primary" data-close>${t("Done")}</button></div>`;
   const err = $(".error", e), trying = async (b, f) => {
@@ -98,8 +101,8 @@ ${table([t("Language"), t("Translated"), ""], [...languages.map((l) => row(l, l.
     b.disabled = false;
   };
   for (const b of e.querySelectorAll("[data-get]")) b.onclick = () => trying(b, async () => {
-    const x = await ask(`/api/languages/${encodeURIComponent(b.dataset.get)}`);
-    saveFile(`sugaar-language-${b.dataset.get}.json`, "application/json", JSON.stringify(x, null, 1));
+    const { get } = b.dataset, x = await ask(`/api/languages/${get === "template" ? get : `${encodeURIComponent(get)}/file`}`);
+    saveFile(`sugaar-${x.version}-language-${get}.json`, "application/json", JSON.stringify(x, null, 1));
   });
   // Afterwards everything is painted again: the language in use may be the one that changed.
   const again = async (message) => { S = await ask("/api/state"); await reloadLanguage(); paint(); poll(); manageLanguages(message()); };

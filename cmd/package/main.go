@@ -9,6 +9,7 @@ import (
 	"cmp"
 	"compress/gzip"
 	"crypto/sha256"
+	_ "embed"
 	"errors"
 	"flag"
 	"fmt"
@@ -21,7 +22,11 @@ import (
 	"strings"
 
 	"github.com/vcarulla/sugaar/internal/setup"
+	"github.com/vcarulla/sugaar/internal/version"
 )
+
+//go:embed open-on-mac.html
+var openOnMac []byte
 
 const (
 	none = "none"
@@ -36,15 +41,18 @@ func main() {
 }
 
 func run() error {
-	version := flag.String("version", "0.1.2", "version of the program")
+	number := flag.String("version", version.Program, "version of the program")
 	chosen := flag.String("addons", all, "add-ons to include, separated by commas, «all» or «none»")
 	systems := flag.String("systems", "darwin,linux,windows", "systems to build for")
 	official := flag.Bool("official", false, "the ones published in the project: they can update themselves")
 	here := flag.Bool("here", false, "build it only for this computer and install it")
 	out := flag.String("out", "dist", "folder for the installers")
 	flag.Parse()
-	if !regexp.MustCompile(`^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$`).MatchString(*version) {
-		return fmt.Errorf("the version «%s» does not look like 1.2.3", *version)
+	if !regexp.MustCompile(`^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$`).MatchString(*number) {
+		return fmt.Errorf("the version «%s» does not look like 1.2.3", *number)
+	}
+	if *official && *number != version.Program {
+		return fmt.Errorf("the code says %s, in internal/version, and not %s", version.Program, *number)
 	}
 	available, err := listAddons("addons")
 	if err != nil {
@@ -59,7 +67,7 @@ func run() error {
 		return err
 	}
 	defer os.RemoveAll(work)
-	b := builder{version: *version, tags: without(available, tags), official: *official, work: work, out: *out}
+	b := builder{version: *number, tags: without(available, tags), official: *official, work: work, out: *out}
 	fmt.Println("Add-ons:", cmp.Or(strings.Join(tags, ", "), none))
 	if *here {
 		program, err := b.build(runtime.GOOS, runtime.GOARCH)
@@ -225,7 +233,9 @@ func (b *builder) mac() error {
 	if err := setup.Bundle(app, both, b.version); err != nil {
 		return err
 	}
-	return errors.Join(command("/usr/bin/codesign", "--force", "--sign", "-", app), // without an author
+	// macOS does not let an unsigned program start, so it cannot explain by itself how to allow it.
+	return errors.Join(os.WriteFile(filepath.Join(disk, "READ FIRST - LEER PRIMERO.html"), openOnMac, 0o644),
+		command("/usr/bin/codesign", "--force", "--sign", "-", app), // without an author
 		os.Symlink("/Applications", filepath.Join(disk, "Applications")),
 		command("/usr/bin/hdiutil", "create", "-quiet", "-ov", "-volname", "Sugaar", "-srcfolder", disk, "-format", "UDZO", b.place("darwin", "")))
 }
