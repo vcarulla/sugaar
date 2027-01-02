@@ -19,12 +19,13 @@ Sugaar is installed only for you and needs no administrator rights. While it is 
 menu bar on a Mac): a click opens the page, and the other button shows the menu. Close it there, or in the menu with your
 name > **Close Sugaar**. In **Sugaar settings** you can have it open when the computer starts.
 
-To update it, close it and install the new one over it. The data is kept apart and is not touched.
+When there is a new version, Sugaar tells you and can install it: **Update**, and then **Restart now**. By hand, close it and
+install the new one over it. The data is kept apart and is not touched.
 
 ## Adding what you have
 
 - **This computer**: Sugaar checks it, shows what it found and saves only what you leave ticked. After that it reads it
-  again when it opens and every six hours, or when chosen in the settings.
+  again when it opens and every six hours, like the other hosts, or when chosen on its page.
 - **Another host**: with the agent (see below).
 - **By hand**: with the search box, which suggests from all the products with published vulnerabilities. What is not listed
   can be added too: it is shown as "Not assessed", never as "0 vulnerabilities".
@@ -73,6 +74,6 @@ manager. The page only answers on that same computer. To see it from another one
 
 ## Languages
 
-English is the default. Spanish comes with the program, and is added with one click in **Sugaar settings** > Languages. Any
+English is the default. Spanish comes with the program, and is added with one click in **Sugaar settings** > Add-ons. Any
 other can be added there with a file: the format is in
 [TRANSLATING.md](TRANSLATING.md). Each user picks theirs in **User settings**.

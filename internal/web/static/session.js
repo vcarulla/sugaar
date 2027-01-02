@@ -59,10 +59,7 @@ async function signOut() {
 // It is not only this page: the program ends.
 async function quit() {
   try { await ask("/api/quit", {}); } catch (e) { return notify(e.message); }
-  S = undefined; clearTimeout(pollTimer);
-  $("#menu").open = false;
-  document.body.classList.add("signed-out"); $("#progress").hidden = true;
-  $("#main").innerHTML = `<div class="gate"><h1>${t("Sugaar is closed")}</h1><p>${t("It no longer updates the lists or receives reports. Open it again from its icon or from the terminal. You can close this tab.")}</p></div>`;
+  closedPage(t("Sugaar is closed"), t("It no longer updates the lists or receives reports. Open it again from its icon or from the terminal. You can close this tab."));
 }
 function changePassword() {
   dialog(t("Change password"), `<label for="k-a">${t("Current password")}<input id="k-a" name="current" type="password" autocomplete="current-password" required></label>

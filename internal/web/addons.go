@@ -17,6 +17,7 @@ import (
 	"github.com/vcarulla/sugaar/internal/i18n"
 	"github.com/vcarulla/sugaar/internal/match"
 	"github.com/vcarulla/sugaar/internal/msg"
+	"github.com/vcarulla/sugaar/internal/report"
 	"github.com/vcarulla/sugaar/internal/vault"
 )
 
@@ -145,10 +146,11 @@ type View struct {
 	Lists    []ListProblem
 }
 
-// Report is when a connected host last did.
+// Report is when a connected host last did, and how often it should.
 type Report struct {
-	Host string
-	Seen time.Time
+	Host  string
+	Seen  time.Time
+	Every time.Duration
 }
 
 // Odd is something unusual in what a host reports.
@@ -171,12 +173,7 @@ func (h *AddonHost) Look(ctx context.Context) (*View, error) {
 	return look(ctx, h.s, func(tx *sql.Tx, p *picture) (*View, error) {
 		v := &View{Ready: true, Findings: p.all, Names: p.names, Stamp: p.stamp}
 		var err error
-		if v.Reports, err = vault.Read(ctx, tx, "SELECT host, seen FROM agent WHERE seen<>'' ORDER BY host", func(r *sql.Rows, x *Report) error {
-			var seen string
-			err := r.Scan(&x.Host, &seen)
-			x.Seen, _ = time.Parse(time.RFC3339, seen)
-			return err
-		}); err != nil {
+		if v.Reports, err = lastReports(ctx, tx); err != nil {
 			return nil, err
 		}
 		odd, err := suspicions(ctx, tx)
@@ -189,6 +186,22 @@ func (h *AddonHost) Look(ctx context.Context) (*View, error) {
 		v.Lists, err = listProblems(ctx, tx)
 		return v, err
 	})
+}
+
+// lastReports of the connected hosts. This computer is not one: Sugaar reads it when it was told to.
+func lastReports(ctx context.Context, q vault.Querier) ([]Report, error) {
+	o, err := readOptions(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	as, err := report.Agents(ctx, q)
+	out := []Report{}
+	for _, a := range as {
+		if seen, err := time.Parse(time.RFC3339, a.Seen); err == nil && !a.Local {
+			out = append(out, Report{a.Host, seen, time.Duration(paceOf(a, o)) * time.Minute})
+		}
+	}
+	return out, err
 }
 
 func listProblems(ctx context.Context, q vault.Querier) ([]ListProblem, error) {

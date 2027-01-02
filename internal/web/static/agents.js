@@ -95,7 +95,7 @@ async function showCode(request) {
 }
 
 // --- this computer ---
-const reviewText = () => (S.settings.review.mode === "auto" ? t("This computer is checked when Sugaar opens, and every six hours after that.") : S.settings.review.mode === "manual" ? t("This computer is checked only when you ask.") : t("This computer is checked on the schedule chosen in Sugaar settings."));
+const reviewText = () => (S.settings.review.mode === "auto" ? t("This computer is checked when Sugaar opens, and after that {every}.", { every: everyText(S.settings.reports) }) : S.settings.review.mode === "manual" ? t("This computer is checked only when you ask.") : t("This computer is checked on the schedule chosen on its page."));
 const GROUPS = [[m("System"), (o) => o === "os"], [m("Applications"), (o) => /^(app|win)\//.test(o)], ["Homebrew", (o) => o.startsWith("brew/")], [m("Docker containers"), (o) => o.startsWith("docker/")], [m("Other programs"), () => true]];
 async function reviewThis() {
   const e = $("#editor");

@@ -1,19 +1,17 @@
 // Command package builds the installers, with the add-ons chosen. They are not signed.
 //
-//	go run ./cmd/package                    asks which add-ons, and builds them for every system
+//	go run ./cmd/package                    builds them for every system
 //	go run ./cmd/package -here              builds it for this computer and installs it
 package main
 
 import (
 	"archive/tar"
-	"bufio"
 	"cmp"
 	"compress/gzip"
 	"crypto/sha256"
 	"errors"
 	"flag"
 	"fmt"
-	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -22,12 +20,13 @@ import (
 	"slices"
 	"strings"
 
-	"golang.org/x/term"
-
 	"github.com/vcarulla/sugaar/internal/setup"
 )
 
-const none = "none"
+const (
+	none = "none"
+	all  = "all"
+)
 
 func main() {
 	if err := run(); err != nil {
@@ -38,8 +37,9 @@ func main() {
 
 func run() error {
 	version := flag.String("version", "0.1.2", "version of the program")
-	chosen := flag.String("addons", "", "add-ons to include, separated by commas, or «none» (default: it asks)")
+	chosen := flag.String("addons", all, "add-ons to include, separated by commas, «all» or «none»")
 	systems := flag.String("systems", "darwin,linux,windows", "systems to build for")
+	official := flag.Bool("official", false, "the ones published in the project: they can update themselves")
 	here := flag.Bool("here", false, "build it only for this computer and install it")
 	out := flag.String("out", "dist", "folder for the installers")
 	flag.Parse()
@@ -50,14 +50,6 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	if *chosen == "" && len(available) > 0 {
-		if !term.IsTerminal(int(os.Stdin.Fd())) {
-			return errors.New("say which add-ons to include with -addons, or -addons none")
-		}
-		if *chosen, err = ask(os.Stdin, os.Stdout, available); err != nil {
-			return err
-		}
-	}
 	tags, err := choose(*chosen, available)
 	if err != nil {
 		return err
@@ -67,7 +59,7 @@ func run() error {
 		return err
 	}
 	defer os.RemoveAll(work)
-	b := builder{version: *version, tags: tags, work: work, out: *out}
+	b := builder{version: *version, tags: without(available, tags), official: *official, work: work, out: *out}
 	fmt.Println("Add-ons:", cmp.Or(strings.Join(tags, ", "), none))
 	if *here {
 		program, err := b.build(runtime.GOOS, runtime.GOARCH)
@@ -107,25 +99,12 @@ func listAddons(folder string) ([]string, error) {
 	return ids, nil
 }
 
-func ask(in io.Reader, out io.Writer, available []string) (string, error) {
-	fmt.Fprintln(out, "The program comes without add-ons. Which ones do you want to include?")
-	r, yes := bufio.NewReader(in), []string{}
-	for _, id := range available {
-		fmt.Fprintf(out, "  %s? [y/N] ", id)
-		l, err := r.ReadString('\n')
-		if err != nil {
-			return "", err
-		}
-		if l = strings.ToLower(strings.TrimSpace(l)); l == "y" || l == "yes" {
-			yes = append(yes, id)
-		}
-	}
-	return cmp.Or(strings.Join(yes, ","), none), nil
-}
-
 func choose(text string, available []string) (ids []string, err error) {
-	if text == none || text == "" {
+	switch text {
+	case none, "":
 		return nil, nil
+	case all:
+		return available, nil
 	}
 	for id := range strings.SplitSeq(text, ",") {
 		id = strings.TrimSpace(id)
@@ -139,7 +118,19 @@ func choose(text string, available []string) (ids []string, err error) {
 	return ids, nil
 }
 
+// without gives the tags that leave out the add-ons that were not chosen.
+func without(available, chosen []string) []string {
+	tags := []string{}
+	for _, id := range available {
+		if !slices.Contains(chosen, id) {
+			tags = append(tags, "without_"+id)
+		}
+	}
+	return tags
+}
+
 type builder struct {
+	official  bool
 	version   string
 	tags      []string
 	work, out string
@@ -158,7 +149,11 @@ func (b *builder) build(system, chip string) (string, error) {
 	if system == "windows" {
 		target += ".exe"
 	}
-	c := exec.Command("go", "build", "-trimpath", "-tags", strings.Join(b.tags, ","), "-ldflags", "-s -w -X main.version="+b.version, "-o", target, "./cmd/sugaar")
+	values := "-s -w -X main.version=" + b.version
+	if b.official {
+		values += " -X main.official=yes"
+	}
+	c := exec.Command("go", "build", "-trimpath", "-tags", strings.Join(b.tags, ","), "-ldflags", values, "-o", target, "./cmd/sugaar")
 	c.Env = append(os.Environ(), "GOOS="+system, "GOARCH="+chip, "CGO_ENABLED=0")
 	if system == "darwin" && runtime.GOOS == "darwin" {
 		// The icon of the menu bar needs Apple's compiler.
@@ -174,11 +169,8 @@ func (b *builder) build(system, chip string) (string, error) {
 }
 
 // place is where an installer goes. It is noted down for the list of fingerprints.
-func (b *builder) place(ending string) string {
-	name := "sugaar-" + b.version + "-" + ending
-	if strings.HasSuffix(ending, ".exe") {
-		name = "sugaar-setup-" + b.version + "-" + ending // the program installs itself when it has this name
-	}
+func (b *builder) place(system, chip string) string {
+	name := setup.Installer(b.version, system, chip)
 	b.made = append(b.made, name)
 	fmt.Println("  " + filepath.Join(b.out, name))
 	return filepath.Join(b.out, name)
@@ -190,7 +182,7 @@ func (b *builder) windows() error {
 		if err != nil {
 			return err
 		}
-		if err := copyFile(p, b.place("windows-"+chip+".exe")); err != nil {
+		if err := copyFile(p, b.place("windows", chip)); err != nil {
 			return err
 		}
 	}
@@ -203,7 +195,7 @@ func (b *builder) linux() error {
 		if err != nil {
 			return err
 		}
-		if err := pack(b.place("linux-"+chip+".tar.gz"), p); err != nil {
+		if err := pack(b.place("linux", chip), p); err != nil {
 			return err
 		}
 	}
@@ -235,7 +227,7 @@ func (b *builder) mac() error {
 	}
 	return errors.Join(command("/usr/bin/codesign", "--force", "--sign", "-", app), // without an author
 		os.Symlink("/Applications", filepath.Join(disk, "Applications")),
-		command("/usr/bin/hdiutil", "create", "-quiet", "-ov", "-volname", "Sugaar", "-srcfolder", disk, "-format", "UDZO", b.place("macos.dmg")))
+		command("/usr/bin/hdiutil", "create", "-quiet", "-ov", "-volname", "Sugaar", "-srcfolder", disk, "-format", "UDZO", b.place("darwin", "")))
 }
 
 func copyFile(from, to string) error {

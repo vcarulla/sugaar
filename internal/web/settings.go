@@ -129,7 +129,7 @@ func (s *Server) changeOptions(ctx context.Context, tx *sql.Tx, r *http.Request)
 			return action, detail, errInvalid
 		}
 		o.Reports = *p.Reports
-		what = append(what, msg.T("{what}: {value}", "what", msg.T("reports of the hosts"), "value", paceText(o.Reports)))
+		what = append(what, msg.T("{what}: {value}", "what", msg.T("check of the hosts"), "value", paceText(o.Reports)))
 	}
 	if p.News != nil && *p.News != o.News {
 		name, has := newsChoices[*p.News]
@@ -355,7 +355,11 @@ func (s *Server) settingsState(ctx context.Context, q vault.Querier) (map[string
 		}
 		return n
 	}
-	return map[string]any{"languages": available, "updates": o.Updates, "review": o.Review, "next_update": next(o.Updates, updated), "next_review": next(o.Review, reviewed),
+	nextReview := next(o.Review, reviewed)
+	if o.Review.Mode == schedule.Auto && !s.manual && !reviewed.IsZero() { // like the other hosts
+		nextReview = reviewed.Add(time.Duration(o.Reports) * time.Minute).Format(time.RFC3339)
+	}
+	return map[string]any{"languages": available, "updates": o.Updates, "review": o.Review, "next_update": next(o.Updates, updated), "next_review": nextReview,
 		"idle": o.Idle, "expiry": o.Expiry, "reports": o.Reports, "paces": channel.Paces, "news": o.News, "environments": o.Environments, "used": used, "paused": s.manual, "last_update": updated.Unix(),
 		"idle_choices": idleChoices, "expiry_choices": expiryChoices, "row_choices": rowChoices,
 		"startup": s.startupState(), "folder": folder, "own_size": size("sugaar.db"), "lists_size": size("sources.db")}, nil

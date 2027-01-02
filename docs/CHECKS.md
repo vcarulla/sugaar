@@ -88,7 +88,11 @@ practice hid the vulnerability forever; EPSS accepted negatives and NaN; a custo
 | An add-on that was not added | Its script is not loaded, it does not run and its requests are rejected | In Chrome and automatic |
 | Removing an add-on, also while it is working | Nothing of what it kept is left | Automatic |
 | An add-on that breaks | It is noted in the output and Sugaar goes on | Automatic |
-| Program as it comes, without add-ons | It works, contains nothing of them and does not mention them | Automatic, and searched |
+| Program built without add-ons | It works and contains nothing of them | Automatic |
+| A host allowed to report once a day, with the alerts on | It is not called silent after 24 hours, but after four days | Automatic. It was called silent: fixed |
+| Updating to an older version, one that is not the announced one, or from a program built from the source | Rejected | Automatic |
+| An installer that is not the published one, of another version, or that fails | The program stays as it was, and the page says why | Automatic |
+| Updating on a real Mac from the page, and restarting | Installed in 5 seconds and open again in 1, with the same data; a second Sugaar was not left | By hand with an invented version, 2027-01-02. On Windows and Linux: not tested yet on a real computer |
 | Light, dark and same as the system, with and without the landscape | It is kept after reloading; each user has theirs | In Chrome and automatic |
 | Faintest text over the most difficult part of the landscape | 4.69:1 in dark and 4.66:1 in light; 4.5:1 is the minimum recommended | Measured |
 | A theme that does not exist, with HTML inside, or an address as the picture | Rejected | Automatic |

@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strconv"
@@ -23,6 +25,62 @@ import (
 
 // launchedKey tells the program that nobody is looking at its terminal.
 const launchedKey = "SUGAAR_LAUNCHED"
+
+// reopenKey tells the program that it takes the place of one that is closing.
+const reopenKey = "SUGAAR_REOPEN"
+
+// sameOptions are the ones to open Sugaar again like this.
+func sameOptions(dir string, port int, file string, noUpdate bool) ([]string, error) {
+	options := []string{"--data", dir, "--port", strconv.Itoa(port)}
+	if file != "" {
+		full, err := filepath.Abs(file)
+		if err != nil {
+			return nil, err
+		}
+		options = append(options, "--key-file", full)
+	}
+	if noUpdate {
+		options = append(options, "--no-update")
+	}
+	return options, nil
+}
+
+// reopen starts the installed program, which waits for this one to close. The page is already open.
+func reopen(dir string, port int, file string, noUpdate bool) error {
+	options, err := sameOptions(dir, port, file, noUpdate)
+	if err != nil {
+		return err
+	}
+	c, err := another(reopenKey, append(options, "--no-open", "open")...)
+	if err != nil {
+		return err
+	}
+	return c.Start()
+}
+
+// another prepares this same program to go on after this one. why tells it what it was opened for.
+func another(why string, options ...string) (*exec.Cmd, error) {
+	own, err := os.Executable()
+	if err != nil {
+		return nil, err
+	}
+	c := setup.Detached(own, options...)
+	c.Env = setup.Environment(why+"=1", "SUGAAR_LANG="+chosen())
+	return c, nil
+}
+
+// waitClosed waits until the port is free, for half a minute at most.
+func waitClosed(ctx context.Context, dir string, port int) {
+	for end := time.Now().Add(30 * time.Second); time.Now().Before(end) && ctx.Err() == nil; time.Sleep(100 * time.Millisecond) {
+		if web.Alive(ctx, dir, port) {
+			continue
+		}
+		if l, err := net.Listen("tcp4", net.JoinHostPort("127.0.0.1", strconv.Itoa(port))); err == nil {
+			l.Close()
+			return
+		}
+	}
+}
 
 // fromIcon: someone opened the application, not a command. The installer for Windows is the same program with
 // another name, and installs itself.
@@ -96,7 +154,7 @@ func launch(ctx context.Context, dir string, port int, quiet bool, options []str
 	if err := vault.CreateFolder(dir); err != nil {
 		return err
 	}
-	own, err := os.Executable()
+	c, err := another(launchedKey, append(options, "--no-open")...)
 	if err != nil {
 		return err
 	}
@@ -107,8 +165,6 @@ func launch(ctx context.Context, dir string, port int, quiet bool, options []str
 		return err
 	}
 	defer f.Close()
-	c := setup.Detached(own, append(options, "--no-open")...)
-	c.Env = append(os.Environ(), launchedKey+"=1", "SUGAAR_LANG="+chosen())
 	c.Stderr = f
 	if err := c.Start(); err != nil {
 		return err

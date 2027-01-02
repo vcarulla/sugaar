@@ -66,7 +66,7 @@ datos dan siempre el mismo resultado. Cómo se eligieron y qué tan bien funcion
 
 **3. Elegí qué vigilar.** Empezá por esta computadora: te muestra lo que encontró antes de guardarlo.
 
-**4. Ponelo en español**, en **Sugaar settings** > Languages. Después elegilo en **User settings** > Language, si tu
+**4. Ponelo en español**, en **Sugaar settings** > Add-ons. Después elegilo en **User settings** > Language, si tu
 navegador está en otro idioma.
 
 La primera vez baja la base completa de NVD (unos 265 MB) y tarda unos minutos. Después, solo los cambios.

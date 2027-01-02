@@ -120,7 +120,8 @@ document.addEventListener("click", (e) => {
   else if (d.download) exportFindings(d.download);
   else if (d.page) { setFilters({ page: d.page }); joinList(() => scrollTo(0, 0)); }
   else if (d.sort) { const q = path().q, down = /cvss|epss|published/.test(d.sort), same = q.o === d.sort; setFilters({ o: d.sort, d: (same ? !q.d : down) ? "1" : "" }); joinList(() => $(`[data-sort=${d.sort}]`)?.focus()); }
-  else if (d.setting?.includes(":")) { if (!d.setting.startsWith("add:remove:") || sure(b, txt("Click again to remove"))) ADDONS.act(d.setting); }
+  else if (d.setting?.includes(":")) { if (!/^(add|language):remove:/.test(d.setting) || sure(b, txt("Click again to remove"))) ADDONS.act(d.setting); }
+  else if (d.program) programAction(b);
   else if (d.dismiss) submit("/api/news/dismiss", { version: d.dismiss }, txt("You will not be told about this version again."));
   else if (d.ask) submit("/api/agents/ask", { host: d.ask }, txt("Asked. It arrives within five minutes, if the host is on."));
   else if ("fixed" in d) exportFixed(d.fixed);

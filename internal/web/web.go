@@ -61,6 +61,7 @@ type Server struct {
 	version   string
 	build     string
 	quit      func()
+	upgrade   upgrade
 	port      int
 	secret    []byte // proves to this same user that it is Sugaar who answers
 	startup   startup

@@ -43,6 +43,7 @@ var withText = map[string]string{
 	"settings/view":         `{"summary":5,"findings":50,"tables":0,"period":"90","theme":"dark","picture":true}`,
 	"addons":                `{"action":"add","id":"x"}`,
 	"news/dismiss":          `{"version":"0.1.3"}`,
+	"program/update":        `{"version":"0.1.3"}`,
 	"settings/environments": `{"action":"add","name":"North","to":"","order":["x"]}`,
 }
 
@@ -121,7 +122,7 @@ func TestAllTexts(t *testing.T) {
 
 // Every route that receives something is in the list above, or here because it carries no text.
 func TestNoRouteUnchecked(t *testing.T) {
-	withoutText := []string{"update", "local/review", "agents/open", "agents/close", "logout", "signup", "login", "language", "quit", "settings/startup"}
+	withoutText := []string{"update", "local/review", "agents/open", "agents/close", "logout", "signup", "login", "language", "quit", "program/restart", "settings/startup"}
 	files, _ := filepath.Glob("*.go")
 	n := 0
 	for _, f := range files {

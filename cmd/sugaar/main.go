@@ -15,7 +15,6 @@ import (
 	"path/filepath"
 	"runtime"
 	"runtime/debug"
-	"strconv"
 	"strings"
 	"syscall"
 
@@ -26,11 +25,15 @@ import (
 	"github.com/vcarulla/sugaar/internal/i18n"
 	"github.com/vcarulla/sugaar/internal/model"
 	"github.com/vcarulla/sugaar/internal/msg"
+	"github.com/vcarulla/sugaar/internal/setup"
 	"github.com/vcarulla/sugaar/internal/vault"
 	"github.com/vcarulla/sugaar/internal/web"
 )
 
-var version = "dev" // set by the build
+var (
+	version  = "dev" // set by the build
+	official string  // not empty in the published ones, which can update themselves
+)
 
 const langHelp = "language of the messages, such as en or es (default: the one of the system)"
 
@@ -145,16 +148,12 @@ func run(ctx context.Context) error {
 	case typed == "uninstall":
 		return uninstall(ctx, dir, *port)
 	case typed == "open":
-		options := []string{"--data", dir, "--port", strconv.Itoa(*port)}
-		if *file != "" {
-			full, err := filepath.Abs(*file)
-			if err != nil {
-				return err
-			}
-			options = append(options, "--key-file", full)
+		options, err := sameOptions(dir, *port, *file, *noUpdate)
+		if err != nil {
+			return err
 		}
-		if *noUpdate {
-			options = append(options, "--no-update")
+		if os.Getenv(reopenKey) != "" {
+			waitClosed(ctx, dir, *port)
 		}
 		return launch(ctx, dir, *port, *noOpen, options)
 	case typed == "key show":
@@ -204,6 +203,9 @@ func run(ctx context.Context) error {
 	}
 	s.OnQuit(quit)
 	s.Program(version, revision())
+	if official != "" && setup.Replaceable() {
+		s.SelfUpdate(func() error { return reopen(dir, *port, *file, *noUpdate) })
+	}
 	forget, err := s.Recognizable(dir)
 	if err != nil {
 		return err

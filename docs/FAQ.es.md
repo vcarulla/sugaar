@@ -18,7 +18,7 @@ Nombres y versiones: del sistema, de los programas y, si hay, de Homebrew y Dock
 mira cómo se usa. Muestra lo que encontró antes de guardarlo, y nada de eso sale de la computadora.
 
 **¿Hace falta instalar algo en la computadora donde corre Sugaar?**
-No. Se revisa sola al abrir Sugaar y cada seis horas, o cuando elijas en Configuración de Sugaar. El agente es para los demás equipos.
+No. Se revisa sola al abrir Sugaar y cada seis horas, como los demás, o cuando elijas en su ficha. El agente es para los demás equipos.
 
 **¿Cómo lo instalo, y por qué la computadora me avisa?**
 Con el instalador de tu sistema: deja Sugaar con su ícono, solo para vos y sin permisos de administrador. El aviso aparece porque
@@ -223,8 +223,9 @@ chico. Antes de cambiar de rama conviene leer las notas del fabricante y tener u
 ## Configuración
 
 **¿Qué es un complemento?**
-Algo opcional, como una forma de enterarte de las vulnerabilidades nuevas. El programa no trae ninguno ni los nombra.
-Todavía no hay ninguno publicado: quien escriba uno ([ADDONS.md](ADDONS.md), en inglés) lo incluye al armar el programa y después lo agrega en Configuración de Sugaar > Complementos. Al quitarlo se borra todo lo que guardó.
+Algo opcional, como los avisos por Telegram o correo, o un idioma. Vienen con el programa, apagados: se agregan o se quitan
+con un clic en Configuración de Sugaar > Complementos, sin reiniciar. Para agregar uno no se baja nada. Al quitarlo se borra
+todo lo que guardó. Cualquiera puede escribir otro: [ADDONS.md](ADDONS.md) (en inglés).
 
 **¿Puedo elegir claro u oscuro, o sacar el paisaje?**
 Sí, en Configuración de usuario > Aspecto. De entrada sigue al sistema. Si el sistema pide más contraste, el paisaje no se
@@ -278,9 +279,15 @@ midió y en qué se aparta de CISA están en [PRIORITIES.md](PRIORITIES.md) (en 
 
 **¿Cómo me entero de que hay una versión nueva?**
 Sugaar te avisa arriba del resumen. De entrada, solo de los cambios grandes y los arreglos de seguridad; en Configuración de Sugaar >
-Versiones nuevas de Sugaar podés elegir todas, o ninguna. Nunca instala nada solo. Para saberlo, una vez por día le pide a GitHub la
+Versiones nuevas de Sugaar podés elegir todas, o ninguna. Para saberlo, una vez por día le pide a GitHub la
 lista de versiones publicadas. El pedido no dice nada de vos ni qué versión tenés, aunque GitHub ve tu dirección de internet, como
 cualquier sitio. Con «No avisarme nunca», o si las listas públicas solo se actualizan cuando lo pedís, no pregunta.
+
+**¿Cómo actualizo Sugaar?**
+Si lo instalaste con uno de los instaladores publicados, apretá **Actualizar** en el aviso y después **Reiniciar ahora**. Baja el
+instalador de GitHub, comprueba que sea el publicado y lo pone en lugar del tuyo. Tus datos no se tocan, pero puede que la versión
+anterior ya no los abra. Si lo armaste desde el código, o no se puede reemplazar, el aviso te lleva a GitHub. Nunca se instala
+nada sin pedírtelo. Los agentes de los demás equipos se actualizan en cada uno.
 
 **¿Usa inteligencia artificial?**
 No. Decide con reglas fijas: con los mismos datos da siempre el mismo resultado, y cada prioridad dice su motivo. No consulta a
@@ -475,11 +482,11 @@ no existe en KEV no borra la falla: sigue como explotada, con fecha desconocida.
 
 **¿En qué idiomas está Sugaar?**
 En inglés, que es el de base. El español también viene con el programa y se agrega con un clic en Configuración de Sugaar >
-Idiomas. Cada usuario elige el suyo en Configuración de usuario, o «El mismo del
+Complementos. Cada usuario elige el suyo en Configuración de usuario, o «El mismo del
 navegador».
 
 **¿Puedo agregar otro idioma?**
-Sí, en Configuración de Sugaar > Idiomas. Se baja la plantilla, que es un archivo JSON con todos los textos en inglés, se escriben las
+Sí, en Configuración de Sugaar > Complementos > Otro idioma. Se baja la plantilla, que es un archivo JSON con todos los textos en inglés, se escriben las
 traducciones y se sube. Lo que falte se ve en inglés. El formato está en [TRANSLATING.md](TRANSLATING.md) (en inglés).
 
 **¿Por qué rechazó mi archivo de idioma?**

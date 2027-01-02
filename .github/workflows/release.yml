@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with: { go-version-file: go.mod, cache: false }
       - run: go vet ./... && go test ./...
-      - run: go run ./cmd/package -version "${GITHUB_REF_NAME#v}" -addons none
+      - run: go run ./cmd/package -version "${GITHUB_REF_NAME#v}" -official
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: installers, path: dist/, if-no-files-found: error }
   publish: # only signs and uploads what the other one made

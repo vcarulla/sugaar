@@ -35,6 +35,10 @@ Only the latest version gets fixes. This is a project kept by one person, withou
 - **Downloads**: only over HTTPS and without following redirects to another site. Sugaar rejects anything incomplete,
   anything that does not match the NVD checksum, and sudden changes, which a person has to accept. Every new file is
   recorded with its SHA-256 fingerprint.
+- **Updating itself**: only when a person asks, and only to a later version published in this repository. The installer must match
+  the SHA-256 that GitHub keeps for it, and say that it is that version, before it replaces the program. This protects from a
+  damaged or swapped download, not from someone who could publish here: the installers are not signed yet. A program built from
+  the source does not update itself.
 - **Texts**: everything that is typed, imported or reported by a host has a maximum length, loses its invisible
   characters and is shown as text. The page only runs its own code.
 - **Custom sources**: they can only add vulnerabilities or raise priorities. They have limits on size, notices and ranges,

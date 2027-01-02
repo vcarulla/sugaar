@@ -60,7 +60,7 @@ func TestThisComputer(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if c.s.rereadLocal(ctx, localEvery) {
+	if c.s.rereadLocal(ctx, time.Hour) {
 		t.Error("it read it too early")
 	}
 	if !c.s.rereadLocal(ctx, 0) || inventory() != "macos 27.3.1 internal, zoom 7.1.5 internal, a:home:editor 2.0 internal" {

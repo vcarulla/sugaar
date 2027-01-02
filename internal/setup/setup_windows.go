@@ -1,6 +1,7 @@
 package setup
 
 import (
+	"context"
 	_ "embed"
 	"errors"
 	"fmt"
@@ -30,7 +31,15 @@ func loginPath() string { return menu("Startup", "Sugaar.lnk") }
 
 func Application() string { return "" }
 
+func unpack(_ context.Context, dir string, file []byte) (program string, leave func(), err error) {
+	program = filepath.Join(dir, "sugaar.exe")
+	return program, func() {}, os.WriteFile(program, file, 0o700)
+}
+
 func Installed() bool { return strings.EqualFold(running(), program()) }
+
+// Replaceable tells whether Update can work.
+func Replaceable() bool { return Installed() }
 
 // Install leaves the program with those of this person, an entry in the Start menu and another in the
 // list of installed applications, from where it can be uninstalled.

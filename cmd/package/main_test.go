@@ -1,7 +1,6 @@
 package main
 
 import (
-	"io"
 	"os"
 	"path/filepath"
 	"slices"
@@ -28,9 +27,10 @@ func TestAddons(t *testing.T) {
 			t.Error(bad, ids)
 		}
 	}
-	for typed, wanted := range map[string]string{"y\n": "a", "\n": none, "no\n": none, "YES\n": "a"} {
-		if x, err := ask(strings.NewReader(typed), io.Discard, []string{"a"}); err != nil || x != wanted {
-			t.Error(typed, x, err)
-		}
+	if ids, err := choose(all, []string{"a", "b"}); err != nil || !slices.Equal(ids, []string{"a", "b"}) {
+		t.Error(ids, err)
+	}
+	if tags := without([]string{"a", "b"}, []string{"b"}); !slices.Equal(tags, []string{"without_a"}) {
+		t.Error(tags)
 	}
 }

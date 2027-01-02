@@ -1,9 +1,7 @@
 "use strict";
 // The first section, the changes from day to day and the log.
-const releasePage = (v) => `<a href="${HOME}/releases/tag/v${esc(v)}" target="_blank" rel="noreferrer">${t("What changed and how to get it")}</a>`;
-const newsNote = () => (S.newer ? `<p class="note"><b>${t("Sugaar {version} is available.", { version: S.newer.version })}</b> ${S.newer.security ? t("It fixes security problems.") : ""} ${releasePage(S.newer.version)} <button class="link" data-dismiss="${esc(S.newer.version)}">${t("Do not show again")}</button></p>` : "");
 VIEWS.about = () => {
-  const link = (path, text) => `<a href="${HOME}${path}" target="_blank" rel="noreferrer">${text}</a>`;
+  const link = (path, text) => outside(HOME + path, text);
   return `<h1>${t("About Sugaar")}</h1><p class="sub">${t("System for Unified Gathering and Analysis of Asset Risks")}</p>${newsNote()}
 <section class="panel"><dl><dt>${t("Version")}</dt><dd>${esc(PROGRAM.version)}</dd>${PROGRAM.build ? `<dt>${t("Build")}</dt><dd><code>${esc(PROGRAM.build)}</code></dd>` : ""}<dt>${t("License")}</dt><dd>${link("/blob/main/LICENSE", "AGPL-3.0")}</dd><dt>${t("Author")}</dt><dd>Victor Carulla</dd></dl>
 <p class="sub">${t("It decides with fixed rules, without artificial intelligence, and your inventory does not leave this computer.")}</p></section>

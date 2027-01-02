@@ -22,10 +22,7 @@ import (
 
 // The computer where Sugaar runs reads itself: it needs no agent, code or port.
 
-const (
-	localEvery = 6 * time.Hour
-	skippedKey = "local_skipped"
-)
+const skippedKey = "local_skipped"
 
 // hasList says whether the product list, where programs are looked up, is there. It is built at the
 // end of the first download.

@@ -1,6 +1,7 @@
 package web
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"net/http"
@@ -21,6 +22,14 @@ func paceText(minutes int) msg.M {
 		return msg.T("every minute|every {n} minutes", "n", minutes)
 	}
 	return msg.T("every hour|every {n} hours", "n", minutes/60)
+}
+
+// paceOf is how many minutes a connected host lets pass between reports. The earlier agents cannot be told.
+func paceOf(a report.Agent, o options) int {
+	if !a.Listens {
+		return channel.DefaultPace
+	}
+	return cmp.Or(a.Every, o.Reports)
 }
 
 // check is what an agent asks between reports. The answer goes in the headers.

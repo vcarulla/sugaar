@@ -1,6 +1,7 @@
 package setup
 
 import (
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -31,7 +32,15 @@ func loginPath() string {
 
 func Application() string { return "" }
 
+func unpack(_ context.Context, dir string, file []byte) (program string, leave func(), err error) {
+	program = filepath.Join(dir, "sugaar")
+	return program, func() {}, unpackTar(file, program)
+}
+
 func Installed() bool { return running() == program() }
+
+// Replaceable tells whether Update can work.
+func Replaceable() bool { return Installed() }
 
 // Install leaves the program in ~/.local/bin and an entry in the menu of the desktop.
 func Install(string) (string, error) {

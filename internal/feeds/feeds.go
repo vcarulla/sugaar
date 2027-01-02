@@ -96,6 +96,10 @@ var fetch = func(ctx context.Context, dir string) ([]byte, error) {
 }
 
 func try(ctx context.Context, dir string) (body []byte, final bool, err error) {
+	return tryWith(ctx, client, dir)
+}
+
+func tryWith(ctx context.Context, client *http.Client, dir string) (body []byte, final bool, err error) {
 	if !strings.HasPrefix(dir, "https://") {
 		return nil, true, msg.E("only https downloads are allowed")
 	}

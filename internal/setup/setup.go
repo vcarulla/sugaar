@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	copies "github.com/vcarulla/sugaar/internal/program"
@@ -17,6 +18,11 @@ var iconPNG []byte
 
 // QuietStart opens Sugaar without showing the browser, when signing in to the computer.
 var QuietStart = []string{"--no-open", "open"}
+
+// Environment for a program of Sugaar that this one starts: what was set for this one is not for the other.
+func Environment(own ...string) []string {
+	return append(slices.DeleteFunc(os.Environ(), func(x string) bool { return strings.HasPrefix(x, "SUGAAR_") }), own...)
+}
 
 func running() string { return copies.Here() }
 

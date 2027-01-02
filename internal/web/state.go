@@ -93,6 +93,7 @@ func (s *Server) everything(ctx context.Context, tx *sql.Tx, pic *picture, user 
 	part("log")(lastActions(ctx, tx))
 	part("log_total")(logSummary(ctx, tx))
 	part("newer")(s.newer(ctx, tx))
+	out["program"] = s.programState()
 	part("settings")(s.settingsState(ctx, tx))
 	part("addons")(s.addonsState(ctx, tx))
 	part("agents")(s.agentsState(ctx, tx))

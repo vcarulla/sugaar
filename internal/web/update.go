@@ -196,7 +196,7 @@ func (s *Server) turn(ctx context.Context, t *turns, now time.Time) {
 			every := time.Duration(0)
 			// When it opens it always looks: a new version may read more things.
 			if o.Review.Mode == schedule.Auto && !t.review.IsZero() {
-				every = localEvery
+				every = time.Duration(o.Reports) * time.Minute // like the other hosts
 			}
 			t.review = now
 			s.rereadLocal(ctx, every)

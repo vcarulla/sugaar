@@ -1,7 +1,7 @@
 # Translating Sugaar
 
 A language is one JSON file, in UTF-8. The easiest way to start is to download the template in **Sugaar settings** >
-**Languages**: it has every English text, ready to fill in. When you finish, upload it in the same place.
+Add-ons > **Another language**: it has every English text, ready to fill in. When you finish, upload it in the same place.
 
 ```json
 {
@@ -44,7 +44,7 @@ object with the forms your language uses, named as in
 ## Built-in languages
 
 They live in `internal/i18n/locales/<code>.json`, with this same format, and are part of the program. Except for English, someone has to add them in
-Sugaar settings > Languages before the page offers them. English has no
+Sugaar settings > Add-ons before the page offers them. English has no
 translations: `en.json` is the list of all the texts. A test checks that Spanish is
 complete, so a new text in the code also needs its Spanish.
 

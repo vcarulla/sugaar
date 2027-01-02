@@ -18,7 +18,7 @@ Names and versions: of the system, the programs and, if you have them, Homebrew 
 look at how you use the computer. It shows what it found before saving it, and none of that leaves the computer.
 
 **Do I need to install anything on the computer where Sugaar runs?**
-No. It checks itself when Sugaar opens and every six hours, or when you choose in Sugaar settings. The agent is for the other hosts.
+No. It checks itself when Sugaar opens and every six hours, like the others, or when you choose on its page. The agent is for the other hosts.
 
 **How do I install it, and why does the computer warn me?**
 With the installer for your system: it leaves Sugaar with its icon, only for you and without administrator rights. The warning
@@ -221,8 +221,9 @@ branches, read the vendor's notes and have a backup.
 ## Settings
 
 **What is an add-on?**
-Something optional, such as a way to be told about new vulnerabilities. The program comes with none and does not mention
-them. There are none published yet: whoever writes one ([ADDONS.md](ADDONS.md)) includes it when building the program, and then adds it in Sugaar settings > Add-ons. Removing it deletes everything it kept.
+Something optional, such as alerts by Telegram or e-mail, or a language. They come with the program, turned off: one click in
+Sugaar settings > Add-ons adds or removes each one, without restarting. Nothing is downloaded to add one. Removing it deletes
+everything it kept. Anyone can write another: [ADDONS.md](ADDONS.md).
 
 **Can I choose light or dark, or take the landscape away?**
 Yes, in User settings > Appearance. By default it follows the system. If the system asks for more contrast, the landscape is
@@ -277,9 +278,15 @@ it was measured and where it departs from CISA are in [PRIORITIES.md](PRIORITIES
 
 **How do I know that there is a new version?**
 Sugaar tells you at the top of the summary. By default, only about big changes and security fixes; in Sugaar settings > New versions
-of Sugaar you can choose all of them, or none. It never installs anything on its own. To find out, once a day it asks GitHub for the
+of Sugaar you can choose all of them, or none. To find out, once a day it asks GitHub for the
 list of published versions. The request says nothing about you or your version, although GitHub sees your internet address, like
 any site. With «Never tell me», or if the public lists are only updated when you ask, it does not ask.
+
+**How do I update Sugaar?**
+If you installed it with one of the published installers, press **Update** in the notice and then **Restart now**. It downloads the
+installer from GitHub, checks that it is the published one and puts it in place of yours. Your data is not touched, but the
+earlier version may not be able to open it afterwards. If you built it from the source, or it cannot be replaced, the notice
+takes you to GitHub. Nothing is ever installed without asking you. The agents of the other hosts are updated on each one.
 
 **Does it use artificial intelligence?**
 No. It decides with fixed rules: the same data always gives the same result, and each priority says its reason. It does not ask
@@ -476,10 +483,10 @@ not exist in KEV does not delete the vulnerability: it stays as exploited, with 
 
 **Which languages does Sugaar have?**
 English, which is the default. Spanish also comes with the program, and is added with one click in Sugaar settings >
-Languages. Each user picks theirs in User settings, in the menu with their name, or "Same as the browser".
+Add-ons. Each user picks theirs in User settings, in the menu with their name, or "Same as the browser".
 
 **Can I add another language?**
-Yes, in Sugaar settings > Languages. Download the template, which is a JSON file with every English text, write the translations and upload it.
+Yes, in Sugaar settings > Add-ons > Another language. Download the template, which is a JSON file with every English text, write the translations and upload it.
 Anything missing is shown in English. The format is in [TRANSLATING.md](TRANSLATING.md).
 
 **Why was my language file rejected?**

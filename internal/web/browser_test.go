@@ -19,6 +19,7 @@ import (
 	"github.com/chromedp/chromedp"
 
 	"github.com/vcarulla/sugaar/internal/channel"
+	"github.com/vcarulla/sugaar/internal/feeds"
 	"github.com/vcarulla/sugaar/internal/model"
 	"github.com/vcarulla/sugaar/internal/msg"
 	"github.com/vcarulla/sugaar/internal/report"
@@ -401,9 +402,16 @@ func TestInTheBrowser(t *testing.T) {
 		p.closed()
 		p.until(`document.documentElement.dataset.theme === "dark"`)
 		p.section("settings")
-		p.click(`[data-setting="languages"]`)
+		p.click(`[data-setting="languages"]`) // in the window, and with one click
 		p.click(`#editor [data-include="es"]`)
 		p.shows("#y-done", "Language added.")
+		p.click("#editor .primary[data-close]")
+		p.closed()
+		p.click(`[data-setting="language:remove:es"]`)
+		p.click(`[data-setting="language:remove:es"]`)
+		p.click(`[data-setting="language:add:es"]`)
+		p.until(`languages.some((l) => l.code === "es")`)
+		p.click(`[data-setting="languages"]`)
 		p.click("#editor .primary[data-close]")
 		p.closed()
 		p.section("account")
@@ -416,6 +424,34 @@ func TestInTheBrowser(t *testing.T) {
 		p.open("/")
 		p.shows("#nav", "Vulnerabilidades")
 		p.until(`document.documentElement.dataset.theme === "dark" && document.documentElement.lang === "es"`)
+	})
+
+	t.Run("a new version, from the announcement to the restart", func(t *testing.T) {
+		p := openTab(t, browser)
+		p.s.Program("0.1.3", "")
+		p.s.SelfUpdate(func() error { p.s.Program("0.2.0", ""); return nil })
+		p.s.OnQuit(func() {})
+		problem := errors.New("no space")
+		p.s.upgrade.get = func(context.Context, string, string) ([]byte, error) { return nil, problem }
+		p.s.upgrade.install = func(context.Context, string, []byte) error { return nil }
+		if err := p.s.saveReleases(t.Context(), []feeds.Release{{Version: "0.2.0"}}); err != nil {
+			t.Fatal(err)
+		}
+		p.enter()
+		p.section("about")
+		p.shows("#main", "Sugaar 0.2.0 is available.")
+		for _, width := range []int64{1280, 390} {
+			p.run(chromedp.EmulateViewport(width, 844))
+			p.sound("about", width)
+		}
+		p.click(`[data-program="update"]`)
+		p.shows("#main", "It could not be updated: no space")
+		p.shows("#main", "Get it on GitHub")
+		problem = nil
+		p.click(`[data-program="update"]`)
+		p.shows("#main", "Sugaar 0.2.0 is installed.")
+		p.click(`[data-program="restart"]`)
+		p.shows("#program", "0.2.0")
 	})
 
 	// It was never shown: the page read another name than the one the program sent.

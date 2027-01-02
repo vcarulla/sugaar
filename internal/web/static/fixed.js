@@ -43,7 +43,7 @@ async function exportFixed(host) {
 }
 
 // --- how often ---
-const paceOf = (a) => (a.local ? 360 : (a.listens && a.every) || (a.listens ? S.settings.reports : 360));
+const paceOf = (a) => (a.local ? S.settings.reports : (a.listens && a.every) || (a.listens ? S.settings.reports : 360));
 const everyText = (n) => (n < 60 ? txt("every minute|every {n} minutes", { n }) : txt("every hour|every {n} hours", { n: n / 60 }));
 // Four missed in a row. One that reports every few minutes may just be restarting.
 const silence = (a) => Math.max(60, 4 * paceOf(a)) / 60;
@@ -58,7 +58,8 @@ function reportsPanel(host) {
   const a = agentOf(host);
   if (!a) return "";
   const last = a.seen ? t("Last: {date}", { date: moment(a.seen) }) : t("It has not reported yet"), next = nextReport(a);
-  const body = a.local ? settingRow(t("Check this computer"), scheduleText("review"), `<button data-add="present">${t("Check now")}</button>`, "", last)
+  const body = a.local ? settingRow(t("How often it is checked"), scheduleText("review"), t("Change"), "review", [last, S.settings.next_review ? t("Next: {date}", { date: moment(S.settings.next_review) }) : ""].filter(Boolean).join(" · "))
+      + `<div class="toolbar"><button data-add="present">${t("Check now")}</button></div>`
     : !a.listens ? `<p>${last}</p><p class="sub">${t("It reports every six or seven hours. Its agent is from an earlier version: after updating it, you can choose how often and ask for a report.")}</p>`
       : settingRow(t("How often it reports"), a.every ? esc(everyText(a.every)) : t("Like the others: {every}", { every: everyText(S.settings.reports) }), t("Change"), `pace-${esc(host)}`, [last, next].filter(Boolean).join(" · "))
         + (S.agents.port ? `<div class="toolbar">${askButton(a)}</div>` : `<p class="sub">${t("Reports are paused: the port is closed and the data of the hosts is not updated.")}</p>`);
