@@ -15,9 +15,9 @@ import (
 
 	"github.com/vcarulla/sugaar/internal/feeds"
 	"github.com/vcarulla/sugaar/internal/i18n"
+	"github.com/vcarulla/sugaar/internal/intake"
 	"github.com/vcarulla/sugaar/internal/match"
 	"github.com/vcarulla/sugaar/internal/msg"
-	"github.com/vcarulla/sugaar/internal/report"
 	"github.com/vcarulla/sugaar/internal/vault"
 )
 
@@ -194,7 +194,7 @@ func lastReports(ctx context.Context, q vault.Querier) ([]Report, error) {
 	if err != nil {
 		return nil, err
 	}
-	as, err := report.Agents(ctx, q)
+	as, err := intake.Agents(ctx, q)
 	out := []Report{}
 	for _, a := range as {
 		if seen, err := time.Parse(time.RFC3339, a.Seen); err == nil && !a.Local {

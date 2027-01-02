@@ -32,6 +32,18 @@ func Installer(version, system, chip string) string {
 	return "sugaar-" + version + "-" + system + "-" + chip + ".tar.gz"
 }
 
+// AgentFile is the name of the published agent for a system. It does not have the version, so that the address of the
+// last one never changes.
+func AgentFile(system, chip string) string {
+	switch system {
+	case "windows":
+		return "sugaar-agent-windows-" + chip + ".exe"
+	case "darwin":
+		return "sugaar-agent-macos.tar.gz"
+	}
+	return "sugaar-agent-" + system + "-" + chip + ".tar.gz"
+}
+
 // Update puts another version in the place of the running one, which goes on until it is closed. The file is the
 // published installer, already checked. The new program installs itself, so it must keep understanding "version" and
 // "install".

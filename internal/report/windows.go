@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/vcarulla/sugaar/internal/model"
 	"github.com/vcarulla/sugaar/internal/msg"
 )
 
@@ -19,12 +18,12 @@ var servers = map[string]string{"14393": "2016", "17763": "2019", "20348": "2022
 
 func (i *Report) windows(r winRegistry) {
 	if len(r.Build) != 5 || !number.MatchString(r.Build) {
-		i.notify(msg.T("This version of Windows is too old or is not recognized"))
+		i.Notify(msg.T("This version of Windows is too old or is not recognized"))
 		return
 	}
 	version := "10.0." + r.Build
 	full := fmt.Sprintf("%s.%d", version, r.UBR)
-	l := &model.Place{Distro: "windows", Version: version, Packages: map[string]string{"windows": full}, Loose: map[string]model.Loose{},
+	l := &Place{Distro: "windows", Version: version, Packages: map[string]string{"windows": full}, Loose: map[string]Loose{},
 		Added: []string{}, Kernels: []string{}, Reboot: r.Reboot}
 	if r.Kind == "Client" {
 		// ProductName says "Windows 10" on Windows 11 too: the build number decides.

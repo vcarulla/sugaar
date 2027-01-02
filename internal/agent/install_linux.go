@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	installedProgram = "/usr/local/bin/sugaar"
+	installedProgram = "/usr/local/bin/sugaar-agent"
 	service          = "sugaar-agent"
 	unit             = "/etc/systemd/system/" + service + ".service"
 	stateFolder      = "/var/lib/" + service
@@ -34,7 +34,7 @@ Wants=network-online.target
 After=network-online.target
 
 [Service]
-ExecStart=/usr/local/bin/sugaar agent run
+ExecStart=/usr/local/bin/sugaar-agent agent run
 Restart=always
 RestartSec=60
 DynamicUser=yes
@@ -81,7 +81,7 @@ func Install(ctx context.Context, code string, o Options) error {
 		return msg.E("Installing needs sudo")
 	}
 	if _, err := os.Stat("/run/systemd/system"); err != nil {
-		return msg.E("This system does not use systemd: you can use «agent join» and schedule «agent send»")
+		return msg.E("This system does not use systemd: you can use «join» and schedule «send»")
 	}
 	if err := copies.Copy(copies.Here(), installedProgram, os.Rename); err != nil {
 		return err

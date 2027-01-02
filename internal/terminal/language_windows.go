@@ -1,4 +1,4 @@
-package main
+package terminal
 
 import "golang.org/x/sys/windows"
 

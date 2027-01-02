@@ -27,7 +27,7 @@ const (
 func Folder() string { return filepath.Join(os.Getenv("ProgramData"), "SugaarAgent") }
 
 func installedProgram() string {
-	return filepath.Join(os.Getenv("ProgramFiles"), "Sugaar", "sugaar.exe")
+	return filepath.Join(os.Getenv("ProgramFiles"), "Sugaar", "sugaar-agent.exe")
 }
 
 // prepareFolder creates it already closed. If it exists, what is there is not trusted: ProgramData
@@ -133,7 +133,11 @@ func Install(ctx context.Context, code string, o Options) error {
 	defer s.Close()
 	allowed := allowAccounts(o.Accounts)
 	err = s.SetRecoveryActions([]mgr.RecoveryAction{{Type: mgr.ServiceRestart, Delay: time.Minute}}, 86400)
-	return errors.Join(err, s.Start(), allowed)
+	err = errors.Join(err, s.Start(), allowed)
+	if err == nil {
+		_ = os.Remove(filepath.Join(filepath.Dir(target), "sugaar.exe")) // where it was before having its own program
+	}
+	return err
 }
 
 // insist repeats for a few seconds: Windows takes a while to let go of the files and the name of a

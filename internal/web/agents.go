@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/vcarulla/sugaar/internal/channel"
+	"github.com/vcarulla/sugaar/internal/intake"
 	"github.com/vcarulla/sugaar/internal/model"
 	"github.com/vcarulla/sugaar/internal/msg"
 	"github.com/vcarulla/sugaar/internal/report"
@@ -365,16 +366,16 @@ func (s *Server) apply(ctx context.Context, host, fingerprint string, i *report.
 		if err != nil {
 			return err
 		}
-		present, err := report.Currents(ctx, tx, host)
+		present, err := intake.Currents(ctx, tx, host)
 		if err == nil {
-			err = i.Resolve(ctx, tx, present)
+			err = intake.Resolve(ctx, tx, i, present)
 		}
 		if err != nil {
 			return err
 		}
 		i.Products = slices.DeleteFunc(i.Products, func(p report.Product) bool { return slices.Contains(skip, p.Origin) })
-		if fingerprint != report.LocalFingerprint {
-			odd, err := report.Odd(ctx, tx, host, i)
+		if fingerprint != intake.LocalFingerprint {
+			odd, err := intake.Odd(ctx, tx, host, i)
 			if err != nil {
 				return err
 			}
@@ -384,7 +385,7 @@ func (s *Server) apply(ctx context.Context, host, fingerprint string, i *report.
 				}
 			}
 		}
-		changes, err := report.Apply(ctx, tx, host, i, model.Today())
+		changes, err := intake.Apply(ctx, tx, host, i, model.Today())
 		if err != nil {
 			return err
 		}
@@ -446,7 +447,7 @@ func boolInt(b bool) int {
 }
 
 func (s *Server) agentsState(ctx context.Context, q vault.Querier) (map[string]any, error) {
-	list, err := report.Agents(ctx, q)
+	list, err := intake.Agents(ctx, q)
 	if err != nil {
 		return nil, err
 	}
@@ -604,7 +605,7 @@ func removeAgent(ctx context.Context, tx *sql.Tx, r *http.Request) (action, deta
 		}
 	}
 	if p.Data {
-		return msg.T("host: disconnected and its inventory deleted"), msg.Text(p.Host), report.Forget(ctx, tx, p.Host)
+		return msg.T("host: disconnected and its inventory deleted"), msg.Text(p.Host), intake.Forget(ctx, tx, p.Host)
 	}
 	return msg.T("host: disconnected"), msg.Text(p.Host), nil
 }

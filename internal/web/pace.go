@@ -10,9 +10,9 @@ import (
 	"time"
 
 	"github.com/vcarulla/sugaar/internal/channel"
+	"github.com/vcarulla/sugaar/internal/intake"
 	"github.com/vcarulla/sugaar/internal/model"
 	"github.com/vcarulla/sugaar/internal/msg"
-	"github.com/vcarulla/sugaar/internal/report"
 )
 
 // How often each host reports, and asking one for a report now. Sugaar never calls a host: its agent asks.
@@ -25,7 +25,7 @@ func paceText(minutes int) msg.M {
 }
 
 // paceOf is how many minutes a connected host lets pass between reports. The earlier agents cannot be told.
-func paceOf(a report.Agent, o options) int {
+func paceOf(a intake.Agent, o options) int {
 	if !a.Listens {
 		return channel.DefaultPace
 	}
@@ -70,11 +70,11 @@ func (s *Server) recordPace(ctx context.Context, host string, listens bool, bega
 
 // reports says whether a host has an agent, and whether that agent can be told something.
 func reports(ctx context.Context, tx *sql.Tx, host string) (listens bool, err error) {
-	as, err := report.Agents(ctx, tx)
+	as, err := intake.Agents(ctx, tx)
 	if err != nil {
 		return false, err
 	}
-	i := slices.IndexFunc(as, func(a report.Agent) bool { return a.Host == host && !a.Local })
+	i := slices.IndexFunc(as, func(a intake.Agent) bool { return a.Host == host && !a.Local })
 	if i < 0 {
 		return false, model.ErrChange
 	}

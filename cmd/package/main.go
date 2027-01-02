@@ -33,6 +33,12 @@ const (
 	all  = "all"
 )
 
+// The two programs, by their folder in cmd.
+const (
+	whole = "sugaar"
+	agent = "sugaar-agent" // for the other hosts
+)
+
 func main() {
 	if err := run(); err != nil {
 		fmt.Fprintln(os.Stderr, "ERROR:", err)
@@ -70,7 +76,7 @@ func run() error {
 	b := builder{version: *number, tags: without(available, tags), official: *official, work: work, out: *out}
 	fmt.Println("Add-ons:", cmp.Or(strings.Join(tags, ", "), none))
 	if *here {
-		program, err := b.build(runtime.GOOS, runtime.GOARCH)
+		program, err := b.build(whole, runtime.GOOS, runtime.GOARCH)
 		if err != nil {
 			return err
 		}
@@ -152,8 +158,8 @@ func command(name string, args ...string) error {
 }
 
 // build compiles without C, except for macOS, so that any system can do it for the others.
-func (b *builder) build(system, chip string) (string, error) {
-	target := filepath.Join(b.work, system+"-"+chip, "sugaar")
+func (b *builder) build(program, system, chip string) (string, error) {
+	target := filepath.Join(b.work, system+"-"+chip, program)
 	if system == "windows" {
 		target += ".exe"
 	}
@@ -161,9 +167,9 @@ func (b *builder) build(system, chip string) (string, error) {
 	if b.official {
 		values += " -X main.official=yes"
 	}
-	c := exec.Command("go", "build", "-trimpath", "-tags", strings.Join(b.tags, ","), "-ldflags", values, "-o", target, "./cmd/sugaar")
+	c := exec.Command("go", "build", "-trimpath", "-tags", strings.Join(b.tags, ","), "-ldflags", values, "-o", target, "./cmd/"+program)
 	c.Env = append(os.Environ(), "GOOS="+system, "GOARCH="+chip, "CGO_ENABLED=0")
-	if system == "darwin" && runtime.GOOS == "darwin" {
+	if program == whole && system == "darwin" && runtime.GOOS == "darwin" {
 		// The icon of the menu bar needs Apple's compiler.
 		if exec.Command("/usr/bin/xcrun", "--find", "clang").Run() == nil {
 			arch := map[string]string{"amd64": "x86_64", "arm64": "arm64"}[chip]
@@ -176,69 +182,78 @@ func (b *builder) build(system, chip string) (string, error) {
 	return target, c.Run()
 }
 
-// place is where an installer goes. It is noted down for the list of fingerprints.
-func (b *builder) place(system, chip string) string {
-	name := setup.Installer(b.version, system, chip)
+// place is where a published file goes. It is noted down for the list of fingerprints.
+func (b *builder) place(name string) string {
 	b.made = append(b.made, name)
 	fmt.Println("  " + filepath.Join(b.out, name))
 	return filepath.Join(b.out, name)
 }
 
-func (b *builder) windows() error {
+// each builds both programs for the two chips of a system, and leaves them as leave says.
+func (b *builder) each(system string, leave func(program, to string) error) error {
 	for _, chip := range []string{"amd64", "arm64"} {
-		p, err := b.build("windows", chip)
-		if err != nil {
-			return err
-		}
-		if err := copyFile(p, b.place("windows", chip)); err != nil {
-			return err
+		for program, name := range map[string]string{whole: setup.Installer(b.version, system, chip), agent: setup.AgentFile(system, chip)} {
+			p, err := b.build(program, system, chip)
+			if err != nil {
+				return err
+			}
+			if err := leave(p, b.place(name)); err != nil {
+				return err
+			}
 		}
 	}
 	return nil
 }
 
-func (b *builder) linux() error {
+func (b *builder) windows() error { return b.each("windows", copyFile) }
+
+func (b *builder) linux() error { return b.each("linux", pack) }
+
+// both makes a program of macOS for the two chips.
+func (b *builder) both(program string) (string, error) {
+	out := filepath.Join(b.work, program)
+	args := []string{"-create", "-output", out}
 	for _, chip := range []string{"amd64", "arm64"} {
-		p, err := b.build("linux", chip)
+		p, err := b.build(program, "darwin", chip)
 		if err != nil {
-			return err
+			return "", err
 		}
-		if err := pack(b.place("linux", chip), p); err != nil {
-			return err
-		}
+		args = append(args, p)
 	}
-	return nil
+	return out, command("/usr/bin/lipo", args...)
 }
 
-// mac makes a disk image with a program for both chips. Its tools only exist on a Mac.
+// mac makes a disk image with the program, and packs the agent. Its tools only exist on a Mac.
 func (b *builder) mac() error {
 	if runtime.GOOS != "darwin" {
 		fmt.Println("  the one for macOS can only be made on a Mac: skipped")
 		return nil
 	}
-	both := filepath.Join(b.work, "both")
-	args := []string{"-create", "-output", both}
-	for _, chip := range []string{"amd64", "arm64"} {
-		p, err := b.build("darwin", chip)
-		if err != nil {
-			return err
-		}
-		args = append(args, p)
+	small, err := b.both(agent)
+	if err != nil {
+		return err
 	}
-	if err := command("/usr/bin/lipo", args...); err != nil {
+	if err := errors.Join(sign(small), pack(small, b.place(setup.AgentFile("darwin", "")))); err != nil {
+		return err
+	}
+	program, err := b.both(whole)
+	if err != nil {
 		return err
 	}
 	disk := filepath.Join(b.work, "disk")
 	app := filepath.Join(disk, "Sugaar.app")
-	if err := setup.Bundle(app, both, b.version); err != nil {
+	if err := setup.Bundle(app, program, b.version); err != nil {
 		return err
 	}
 	// macOS does not let an unsigned program start, so it cannot explain by itself how to allow it.
 	return errors.Join(os.WriteFile(filepath.Join(disk, "READ FIRST - LEER PRIMERO.html"), openOnMac, 0o644),
-		command("/usr/bin/codesign", "--force", "--sign", "-", app), // without an author
+		sign(app),
 		os.Symlink("/Applications", filepath.Join(disk, "Applications")),
-		command("/usr/bin/hdiutil", "create", "-quiet", "-ov", "-volname", "Sugaar", "-srcfolder", disk, "-format", "UDZO", b.place("darwin", "")))
+		command("/usr/bin/hdiutil", "create", "-quiet", "-ov", "-volname", "Sugaar", "-srcfolder", disk, "-format", "UDZO", b.place(setup.Installer(b.version, "darwin", ""))))
 }
+
+// sign without an author, which is the least a Mac asks for.
+func sign(path string) error { return command("/usr/bin/codesign", "--force", "--sign", "-", path) }
 
 func copyFile(from, to string) error {
 	b, err := os.ReadFile(from)
@@ -248,7 +263,7 @@ func copyFile(from, to string) error {
 	return os.WriteFile(to, b, 0o755)
 }
 
-func pack(to, program string) error {
+func pack(program, to string) error {
 	b, err := os.ReadFile(program)
 	if err != nil {
 		return err
@@ -259,7 +274,7 @@ func pack(to, program string) error {
 	}
 	z := gzip.NewWriter(f)
 	t := tar.NewWriter(z)
-	err = t.WriteHeader(&tar.Header{Name: "sugaar", Mode: 0o755, Size: int64(len(b))})
+	err = t.WriteHeader(&tar.Header{Name: filepath.Base(program), Mode: 0o755, Size: int64(len(b))})
 	if err == nil {
 		_, err = t.Write(b)
 	}

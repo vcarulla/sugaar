@@ -1,4 +1,5 @@
-package main
+// Package agentcli has the commands of the agent, for the program that has nothing else and for Sugaar itself.
+package agentcli
 
 import (
 	"context"
@@ -11,36 +12,38 @@ import (
 	"github.com/vcarulla/sugaar/internal/agent"
 	"github.com/vcarulla/sugaar/internal/msg"
 	"github.com/vcarulla/sugaar/internal/report"
+	"github.com/vcarulla/sugaar/internal/terminal"
 )
 
-func agentHelp() help {
-	return help{
-		intro: []msg.M{msg.T("The agent reports the versions of this host. It can only be asked to do it now.")},
-		usage: msg.T("Usage: {command}", "command", "sugaar agent <command> [options]"),
-		commands: []command{
-			{"show", msg.T("shows what it would report, without sending anything")},
-			{"install", msg.T("connects it with a code from Sugaar and leaves it running")},
-			{"send", msg.T("reports now")},
-			{"uninstall", msg.T("removes it")},
-			{"join", msg.T("only connects it, without installing the service")},
-			{"run", msg.T("reports as often as Sugaar says (used by the service)")},
+func help(name string) terminal.Help {
+	return terminal.Help{
+		Intro: []msg.M{msg.T("The agent reports the versions of this host. It can only be asked to do it now.")},
+		Usage: msg.T("Usage: {command}", "command", name+" <command> [options]"),
+		Commands: []terminal.Command{
+			{Name: "show", What: msg.T("shows what it would report, without sending anything")},
+			{Name: "install", What: msg.T("connects it with a code from Sugaar and leaves it running")},
+			{Name: "send", What: msg.T("reports now")},
+			{Name: "uninstall", What: msg.T("removes it")},
+			{Name: "join", What: msg.T("only connects it, without installing the service")},
+			{Name: "run", What: msg.T("reports as often as Sugaar says (used by the service)")},
 		},
 	}
 }
 
-func runAgent(ctx context.Context, args []string) error {
-	fs := flag.NewFlagSet("agent", flag.ContinueOnError)
+// Run does what the arguments ask for. name is how the program is called in a terminal.
+func Run(ctx context.Context, name, version string, args []string) error {
+	fs := flag.NewFlagSet(name, flag.ContinueOnError)
 	docker := fs.Bool("docker", false, "when installing on Linux, also read the containers. It gives access to the docker group, which amounts to administrator")
 	accounts := fs.Bool("user-programs", false, "when installing on Windows, also read the programs that each person installed only for them. The service may read those lists, and nothing else of theirs")
 	folder := fs.String("state", agent.Folder(), "folder with the agent's identity")
-	fs.StringVar(&language, "lang", "", langHelp)
-	fs.Usage = func() { agentHelp().print(fs) }
+	terminal.LanguageOption(fs)
+	fs.Usage = func() { help(name).Print(fs) }
 	if len(args) == 0 {
 		fs.Usage()
 		return msg.E("The command is missing")
 	}
 	options := args[1:]
-	if strings.HasPrefix(args[0], "-") { // sugaar agent --help
+	if strings.HasPrefix(args[0], "-") { // only --help
 		options = args
 	}
 	if err := fs.Parse(options); errors.Is(err, flag.ErrHelp) {
@@ -66,7 +69,7 @@ func runAgent(ctx context.Context, args []string) error {
 		e.SetIndent("", "  ")
 		return e.Encode(i)
 	case "install", "join":
-		code, err := askSecret(msg.T("Paste the code from Sugaar (it is not shown when you paste it):"))
+		code, err := terminal.AskSecret(msg.T("Paste the code from Sugaar (it is not shown when you paste it):"))
 		if err != nil {
 			return err
 		}
@@ -79,7 +82,7 @@ func runAgent(ctx context.Context, args []string) error {
 			err = agent.Install(ctx, code, agent.Options{Docker: *docker, Accounts: *accounts})
 		}
 		if err == nil {
-			say(msg.T("Done: this host is now connected."))
+			terminal.Say(msg.T("Done: this host is now connected."))
 		}
 		return err
 	case "send":
@@ -87,26 +90,26 @@ func runAgent(ctx context.Context, args []string) error {
 		if err != nil {
 			return err
 		}
-		say(agent.Sent(i))
+		terminal.Say(agent.Sent(i))
 		for _, m := range i.Notices {
-			say(msg.T("Notice: {text}", "text", m))
+			terminal.Say(msg.T("Notice: {text}", "text", m))
 		}
 		if notice != nil {
-			say(msg.T("Notice: {text}", "text", notice))
+			terminal.Say(msg.T("Notice: {text}", "text", notice))
 		}
 		return nil
 	case "run":
 		if was, err := agent.AsService(version, *accounts); was || err != nil {
 			return err
 		}
-		return agent.Run(ctx, *folder, version, *accounts, say)
+		return agent.Run(ctx, *folder, version, *accounts, terminal.Say)
 	case "uninstall":
 		if err := agent.Uninstall(); err != nil {
 			return err
 		}
-		say(msg.T("Done. You still have to remove the host in Sugaar."))
+		terminal.Say(msg.T("Done. You still have to remove the host in Sugaar."))
 		return nil
 	}
 	fs.Usage()
-	return msg.E("Unknown command: {command}", "command", "agent "+args[0])
+	return msg.E("Unknown command: {command}", "command", name+" "+args[0])
 }

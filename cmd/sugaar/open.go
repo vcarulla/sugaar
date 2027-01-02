@@ -15,9 +15,9 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/vcarulla/sugaar/internal/i18n"
 	"github.com/vcarulla/sugaar/internal/msg"
 	"github.com/vcarulla/sugaar/internal/setup"
+	"github.com/vcarulla/sugaar/internal/terminal"
 	"github.com/vcarulla/sugaar/internal/tray"
 	"github.com/vcarulla/sugaar/internal/vault"
 	"github.com/vcarulla/sugaar/internal/web"
@@ -65,7 +65,7 @@ func another(why string, options ...string) (*exec.Cmd, error) {
 		return nil, err
 	}
 	c := setup.Detached(own, options...)
-	c.Env = setup.Environment(why+"=1", "SUGAAR_LANG="+chosen())
+	c.Env = setup.Environment(why+"=1", "SUGAAR_LANG="+terminal.Chosen())
 	return c, nil
 }
 
@@ -198,12 +198,12 @@ func install(ctx context.Context, dir string, port int) error {
 	if err != nil {
 		return err
 	}
-	say(msg.T("Sugaar was installed in {place}", "place", place))
+	terminal.Say(msg.T("Sugaar was installed in {place}", "place", place))
 	if web.Alive(ctx, dir, port) {
-		say(msg.T("It is open right now: close it and open it again to use this version."))
+		terminal.Say(msg.T("It is open right now: close it and open it again to use this version."))
 		return nil
 	}
-	say(msg.T("Open it from its icon, like any other application."))
+	terminal.Say(msg.T("Open it from its icon, like any other application."))
 	return nil
 }
 
@@ -214,13 +214,13 @@ func uninstall(ctx context.Context, dir string, port int) error {
 	if err := setup.Uninstall(); err != nil {
 		return err
 	}
-	say(msg.T("Sugaar was uninstalled. Your data is still in {folder}: delete that folder if you do not want it any more.", "folder", dir))
+	terminal.Say(msg.T("Sugaar was uninstalled. Your data is still in {folder}: delete that folder if you do not want it any more.", "folder", dir))
 	return nil
 }
 
 // pause keeps the window of the installer open until its reader is done.
 func pause() {
-	fmt.Print("\n", msg.T("Press Enter to close.").In(i18n.In(chosen())))
+	fmt.Print("\n", msg.T("Press Enter to close.").In(terminal.Lookup()))
 	_, _ = fmt.Scanln()
 }
 
@@ -242,7 +242,7 @@ func serveWithIcon(ctx context.Context, quit func(), dir string, port int, s *we
 			}
 		}
 	}
-	look := i18n.In(chosen())
+	look := terminal.Lookup()
 	tray.Icon{
 		Tooltip: msg.T("Sugaar {version} is open", "version", version).In(look),
 		Open:    show(""),

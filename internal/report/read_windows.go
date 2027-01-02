@@ -84,7 +84,7 @@ func (i *Report) installedHere() {
 	signedIn, away, err := Accounts()
 	if !i.accounts {
 		if len(signedIn)+len(away) > 0 {
-			i.notify(msg.T("The programs that each person installed only for them are not checked. To include them, install the agent again with --user-programs."))
+			i.Notify(msg.T("The programs that each person installed only for them are not checked. To include them, install the agent again with --user-programs."))
 		}
 		i.installedPrograms(xs, complete == nil, false)
 		return
@@ -98,10 +98,10 @@ func (i *Report) installedHere() {
 		xs = append(xs, own...)
 	}
 	if closed > 0 {
-		i.notify(msg.T("The programs of {n} account could not be read. Install the agent again with --user-programs while it is signed in.|The programs of {n} accounts could not be read. Install the agent again with --user-programs while they are signed in.", "n", closed))
+		i.Notify(msg.T("The programs of {n} account could not be read. Install the agent again with --user-programs while it is signed in.|The programs of {n} accounts could not be read. Install the agent again with --user-programs while they are signed in.", "n", closed))
 	}
 	if len(away) > 0 {
-		i.notify(msg.T("{n} account is not signed in: the programs only it has stay as they were last seen, if they ever were.|{n} accounts are not signed in: the programs only they have stay as they were last seen, if they ever were.", "n", len(away)))
+		i.Notify(msg.T("{n} account is not signed in: the programs only it has stay as they were last seen, if they ever were.|{n} accounts are not signed in: the programs only they have stay as they were last seen, if they ever were.", "n", len(away)))
 	}
 	i.installedPrograms(xs, complete == nil, err == nil && closed+len(away) == 0)
 }

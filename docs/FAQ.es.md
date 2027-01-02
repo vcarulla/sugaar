@@ -71,6 +71,11 @@ Los datos no se pueden recuperar. `sugaar key show` da una copia para guardar fu
 Sí, en cada uno que quieras que informe solo. Cada máquina virtual cuenta como un equipo. Lo demás se carga a mano
 o desde una planilla.
 
+**¿Tengo que instalar el Sugaar entero en cada equipo?**
+No. El agente es otro programa, `sugaar-agent`, de 3 a 9 MB según el sistema: no tiene la página, ni las listas, ni la base de datos. Al crear un
+código, su ventana muestra cómo bajarlo e instalarlo en Linux, macOS y Windows. Los pasos están también en la
+[guía](GUIDE.md#connecting-hosts), en inglés.
+
 **¿Qué pasa si el código vence sin usarse?**
 Dura 10 minutos. Mientras su ventana está abierta hay una cuenta atrás y, al terminar, aparece otro solo, durante una hora
 como máximo; el anterior deja de servir. Si cerrás la ventana, el equipo queda en la lista con «El código venció», para crear

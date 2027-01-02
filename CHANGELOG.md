@@ -3,8 +3,9 @@
 The format follows [Keep a Changelog](https://keepachangelog.com), and the versions, [Semantic Versioning](https://semver.org).
 While it is 0.x, anything can change.
 
-## [0.1.3]
+## [0.1.4]
 
+- The agent for the other hosts is a small program of its own, and the page of the code says how to download and install it on each system.
 - The version and the build are shown when signing in, at the bottom of each page and in the new About Sugaar.
 - Sugaar tells you when there is a new version: only the important ones, all of them, or none.
 - Sugaar can update itself from that notice, if it was installed with a published installer, and restart.

@@ -32,7 +32,7 @@ const file = "agent.json"
 var checkEvery = 5 * time.Minute
 
 // ErrNotJoined: it still needs the code.
-var ErrNotJoined = msg.E("This host is not connected yet: use «sugaar agent install»")
+var ErrNotJoined = msg.E("This host is not connected yet: install the agent with a code from Sugaar")
 
 type state struct {
 	Addresses []string  `json:"addresses"`

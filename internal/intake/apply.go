@@ -1,4 +1,6 @@
-package report
+// Package intake is what Sugaar does with a report that was already validated: it names what the agent did not know,
+// says what is odd in it, and saves it.
+package intake
 
 import (
 	"context"
@@ -10,12 +12,16 @@ import (
 	"github.com/vcarulla/sugaar/internal/catalog"
 	"github.com/vcarulla/sugaar/internal/model"
 	"github.com/vcarulla/sugaar/internal/msg"
+	"github.com/vcarulla/sugaar/internal/report"
 	"github.com/vcarulla/sugaar/internal/vault"
 )
 
+// maxSame is how many of one product a host can have.
+const maxSame = 50
+
 // Apply saves a report that was already validated. Everything goes under the name the server gave
 // the host: an agent cannot write over another one. It returns the changes, for the log.
-func Apply(ctx context.Context, tx *sql.Tx, host string, i *Report, today string) ([]msg.M, error) {
+func Apply(ctx context.Context, tx *sql.Tx, host string, i *report.Report, today string) ([]msg.M, error) {
 	t, err := model.Read(ctx, tx)
 	if err != nil {
 		return nil, err
@@ -23,8 +29,8 @@ func Apply(ctx context.Context, tx *sql.Tx, host string, i *Report, today string
 	prefix := host + "/"
 	if i.Place != nil {
 		l := *i.Place
-		l.Origin, l.Seen = prefix+ScopeSystem, today
-		if err := l.Save(ctx, tx, host); err != nil {
+		l.Origin, l.Seen = prefix+report.ScopeSystem, today
+		if err := model.SavePlace(ctx, tx, l, host); err != nil {
 			return nil, err
 		}
 	}
@@ -59,7 +65,7 @@ func Apply(ctx context.Context, tx *sql.Tx, host string, i *Report, today string
 	var changes []msg.M
 	same := map[string]int{} // how many the host has of each product
 	for o, f := range pending {
-		scope, withDetail := scopeOf(strings.TrimPrefix(o, prefix))
+		scope, withDetail := report.ScopeOf(strings.TrimPrefix(o, prefix))
 		if reported[o] || !withDetail || !slices.Contains(i.Scopes, scope) {
 			same[f.Product]++
 			continue
@@ -78,7 +84,7 @@ func Apply(ctx context.Context, tx *sql.Tx, host string, i *Report, today string
 			continue // a stopped container is not added on its own
 		}
 		// Each one costs memory and time to assess: a host cannot add them without end.
-		if fresh := !known || f.Product != p.Name; fresh && same[p.Name] >= maxSame || !known && total >= maxProducts {
+		if fresh := !known || f.Product != p.Name; fresh && same[p.Name] >= maxSame || !known && total >= report.MaxProducts {
 			left++
 			continue
 		} else if fresh {
@@ -93,12 +99,12 @@ func Apply(ctx context.Context, tx *sql.Tx, host string, i *Report, today string
 		if !known {
 			// From the inside there is no way to know if it is published: until confirmed, it counts as internet.
 			f = model.Row{Component: host, Exposure: "unknown", Origin: o, Version: "?"}
-			if p.program() || p.Origin == ScopeSystem { // used on the host itself, not a service
+			if p.IsProgram() || p.Origin == report.ScopeSystem { // used on the host itself, not a service
 				f.Exposure = "internal"
 			}
 		}
 		f.Locked = "component seen"
-		if !p.program() { // for programs, which one it is can be corrected
+		if !p.IsProgram() { // for programs, which one it is can be corrected
 			f.Locked += " product"
 		}
 		if p.Version != "" { // if it could not be read, the previous one stays
@@ -123,10 +129,10 @@ func Apply(ctx context.Context, tx *sql.Tx, host string, i *Report, today string
 		}
 	}
 	if left > 0 {
-		i.notify(msg.T("{n} product was left out: this host reports too many.|{n} products were left out: this host reports too many.", "n", left))
+		i.Notify(msg.T("{n} product was left out: this host reports too many.|{n} products were left out: this host reports too many.", "n", left))
 	}
 	sortMessages(changes)
-	if slices.Contains(i.Scopes, ScopeDocker) {
+	if slices.Contains(i.Scopes, report.ScopeDocker) {
 		if err := saveBases(ctx, tx, prefix, i.Products); err != nil {
 			return nil, err
 		}
@@ -149,7 +155,7 @@ func Forget(ctx context.Context, tx *sql.Tx, host string) error {
 }
 
 // saveBases replaces the systems inside the containers of a host.
-func saveBases(ctx context.Context, tx *sql.Tx, prefix string, ps []Product) error {
+func saveBases(ctx context.Context, tx *sql.Tx, prefix string, ps []report.Product) error {
 	if _, err := tx.ExecContext(ctx, "DELETE FROM base WHERE substr(origin, 1, length(?1))=?1", prefix); err != nil {
 		return err
 	}
@@ -182,7 +188,7 @@ func Currents(ctx context.Context, q vault.Querier, host string) (map[string]str
 }
 
 // link joins what was entered by hand with what was detected, if there is no doubt which is which.
-func link(rows []model.Row, ps []Product, host string, hosts []string) {
+func link(rows []model.Row, ps []report.Product, host string, hosts []string) {
 	used := map[string]bool{}
 	for _, f := range rows {
 		used[f.Origin] = true

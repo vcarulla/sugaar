@@ -1,9 +1,8 @@
-package main
+// Package terminal is how the programs of Sugaar talk to whoever is at a terminal: in their language.
+package terminal
 
 import (
 	"errors"
-	"fmt"
-	"io"
 	"os"
 	"regexp"
 	"strings"
@@ -12,15 +11,8 @@ import (
 	"github.com/vcarulla/sugaar/internal/msg"
 )
 
-// language in which the terminal is written. Empty until it is known: --lang wins over the rest.
-var language string
-
-// say writes a message for whoever is at the terminal.
-func say(m msg.M) { sayTo(os.Stdout, m) }
-
-func sayTo(w io.Writer, m msg.M) { fmt.Fprintln(w, m.In(i18n.In(chosen()))) }
-
-func chosen() string {
+// Chosen is the language in which the terminal is written.
+func Chosen() string {
 	if language != "" {
 		return builtIn(language)
 	}
@@ -58,8 +50,8 @@ func builtIn(locale string) string {
 	return i18n.Default
 }
 
-// inLanguage writes an error. Each message inside is translated and the text around it stays.
-func inLanguage(err error, look msg.Lookup) string {
+// InLanguage writes an error. Each message inside is translated and the text around it stays.
+func InLanguage(err error, look msg.Lookup) string {
 	if m, ok := err.(*msg.M); ok {
 		return m.In(look)
 	}
@@ -74,7 +66,7 @@ func inLanguage(err error, look msg.Lookup) string {
 		}
 		// In order, so that one already translated is not searched again.
 		if before, after, ok := strings.Cut(s, e.Error()); ok {
-			out, s = out+before+inLanguage(e, look), after
+			out, s = out+before+InLanguage(e, look), after
 		}
 	}
 	return out + s

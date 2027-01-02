@@ -99,7 +99,7 @@ func (i *Report) findApps(folders, others []string) (as []*app, complete bool) {
 		if errors.Is(err, fs.ErrNotExist) {
 			continue
 		} else if err != nil {
-			i.notify(msg.T("Could not read the applications folder"))
+			i.Notify(msg.T("Could not read the applications folder"))
 			complete = false
 			continue
 		}
@@ -123,7 +123,7 @@ func (i *Report) findApps(folders, others []string) (as []*app, complete bool) {
 		}
 	}
 	if len(as) > maxApps {
-		i.notify(msg.T("There are more than {max} applications: the rest were not read", "max", maxApps))
+		i.Notify(msg.T("There are more than {max} applications: the rest were not read", "max", maxApps))
 		as, complete = as[:maxApps], false
 	}
 	return as, complete
@@ -170,7 +170,7 @@ func (i *Report) applications(ctx context.Context, folders []string, others ...s
 		i.Products = append(i.Products, *a.p)
 	}
 	if unreadable > 0 {
-		i.notify(msg.T("{n} application does not tell its name or version|{n} applications do not tell their name or version", "n", unreadable))
+		i.Notify(msg.T("{n} application does not tell its name or version|{n} applications do not tell their name or version", "n", unreadable))
 	}
 	if complete && ctx.Err() == nil {
 		i.Scopes = append(i.Scopes, ScopeApps)
@@ -215,7 +215,7 @@ func (i *Report) homebrew(prefixes []string) {
 		if errors.Is(err, fs.ErrNotExist) {
 			continue
 		} else if err != nil {
-			i.notify(msg.T("Could not read Homebrew"))
+			i.Notify(msg.T("Could not read Homebrew"))
 			complete = false
 			continue
 		}
@@ -227,7 +227,7 @@ func (i *Report) homebrew(prefixes []string) {
 			}
 			p, ok := readFormula(prefix, name)
 			if !ok {
-				i.notify(msg.T("Could not read {name}, from Homebrew", "name", name))
+				i.Notify(msg.T("Could not read {name}, from Homebrew", "name", name))
 				complete = false
 				continue
 			}

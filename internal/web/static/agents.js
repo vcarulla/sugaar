@@ -2,7 +2,7 @@
 // Adding hosts: this computer, others that report on their own, and their codes.
 const hostOptions = () => `<div class="options">
 <section><h2>${t("This computer")}</h2><p>${t("Sugaar checks it now and shows you what it found before saving anything.")}</p><button class="primary" data-add="present">${t("Check this computer")}</button></section>
-<section><h2>${t("Another host")}</h2><p>${t("You install Sugaar on that host with a code, and from there it reports only its versions. Linux, Windows or Mac.")}</p><button data-add="other">${t("Connect another host")}</button></section>
+<section><h2>${t("Another host")}</h2><p>${t("You install a small agent on that host with a code, and from there it reports only its versions. Linux, Windows or Mac.")}</p><button data-add="other">${t("Connect another host")}</button></section>
 <section><h2>${t("Add it by hand")}</h2><p>${t("For routers, printers or anything that cannot be read automatically. Also from a spreadsheet.")}</p><div class="toolbar"><button data-inv="new">${t("Add a product")}</button><button id="import">${t("Import a CSV")}</button></div></section></div>`;
 function addHost(which) {
   if (which === "present") return reviewThis();
@@ -20,7 +20,7 @@ function strangersNote() {
 function agentsPanel() {
   const g = S.agents;
   if (!g.list.length && !g.invitations.length && !g.port && !g.problem) return "";
-  const notices = (a) => [...(a.previous ? [t("It uses an earlier agent, which does not renew its identity. Copy the new program and reinstall it with «New code».")] : []), ...(a.seen && !a.local && !a.listens && !a.previous ? [t("Its agent is from an earlier version: update it to be able to ask it for a report.")] : []), ...a.notices.map((x) => esc(x))].join("<br>") || "—";
+  const notices = (a) => [...(a.previous ? [t("It uses an earlier agent, which does not renew its identity. Install the current one with «New code».")] : []), ...(a.seen && !a.local && !a.listens && !a.previous ? [t("Its agent is from an earlier version: update it to be able to ask it for a report.")] : []), ...a.notices.map((x) => esc(x))].join("<br>") || "—";
   return `<section class="panel"><h2>${t("Connected hosts")}</h2>
 ${g.problem ? `<p class="error">${esc(g.problem)}</p>` : ""}<p class="sub">${g.list.every((a) => a.local) && !g.invitations.length && !g.port ? reviewText() : g.port ? t("Hosts report to this computer through port {port}, encrypted and only from private networks. If Sugaar is closed, they try again.", { port: String(g.port) }) : t("Reports are paused: the port is closed and the data of the hosts is not updated.")}</p>${strangersNote()}
 ${table([t("Host"), t("Last report"), t("Agent"), t("Notices"), ""], [...g.list.map((a) => [`<b>${hostLink(a.host)}</b>`, lastReport(a.host), a.local ? t("This computer") : a.program ? `${esc(a.program)}<small>${esc(a.platform)}</small>${a.renewed ? `<small>${t("Identity from {date}", { date: date(a.renewed.slice(0, 10)) })}</small>` : ""}` : "—", notices(a), `<div class="footer">${a.local ? `<button data-add="present">${t("Check now")}</button>` : `${askButton(a)}<button data-reconnect="${esc(a.host)}">${t("New code")}</button>`}<button data-remove="${esc(a.host)}">${t("Disconnect")}</button></div>`]),
@@ -74,7 +74,7 @@ function countDown(request, seconds) {
 }
 function connect(host = "") {
   const g = S.agents;
-  dialog(t("Connect another host"), `<p class="sub">${t("The agent is this same program installed on the other host. It reports versions every so often, and the only thing it can be asked is to do it now.")}</p>
+  dialog(t("Connect another host"), `<p class="sub">${t("The agent is a small program that you install on the other host. It reports versions every so often, and the only thing it can be asked is to do it now.")}</p>
 ${withList(`<label for="g-e">${t("Host name")}<input id="g-e" name="host" required maxlength="100" value="${esc(host)}"><small>${t("If it is already in the inventory, choose it from the list so as not to duplicate it.")}</small></label>`)}
 ${environmentField("g-a", environmentOf(machineOf(host)))}
 ${withList(`<label for="g-d">${t("Address of this computer on the network")}<input id="g-d" name="address" required maxlength="250" value="${esc(g.addresses[0] || "")}"><small>${t("It is best if it never changes. It can be a name.")}</small></label>`)}
@@ -86,11 +86,9 @@ async function showCode(request) {
   const first = await ask("/api/agents/invite", request);
   $("#editor").innerHTML = `<h2>${t("Code for {host}", { host: request.host })}</h2><p class="sub">${t("It works only once. Anyone who has it can connect as this host: do not publish it.")}</p>
 <label for="g-c">${t("Code")}<textarea id="g-c" rows="4" readonly>${esc(first.code)}</textarea></label><div class="toolbar"><button type="button" id="g-copy">${t("Copy code")}</button><span id="g-count" role="timer"></span></div><p class="note" id="g-changed" role="status" hidden></p><p class="note" id="g-state" role="status" data-host="${esc(request.host)}">${t("Waiting for it to connect…")}</p><div id="g-strangers" role="status"></div>
-<h3>${t("On Linux")}</h3><p>${t("Copy the program to the host and run:")}</p><pre><code>sudo ./sugaar agent install</code></pre><p class="sub">${t("With <code>--docker</code> it also reads the containers. The docker group is equivalent to an administrator: add it only if you need it.")}</p>
-<h3>${t("On a Mac")}</h3><p>${t("Without <code>sudo</code>, with the account that uses the computer:")}</p><pre><code>./sugaar agent install</code></pre>
-<h3>${t("On Windows")}</h3><p>${t("In a terminal opened as administrator:")}</p><pre><code>.\\sugaar.exe agent install</code></pre><p class="sub">${t("With <code>--user-programs</code> it also reads what each person installed only for them, such as Visual Studio Code usually is. It gives the service permission to read those lists, and nothing else.")}</p>
-<p class="sub">${t("The program asks for the code. Before that, <code>sugaar agent show</code> shows what will be reported.")}</p><div class="footer"><button type="button" class="primary" data-close>${t("Done")}</button></div>`;
+<div id="g-install"></div><div class="footer"><button type="button" class="primary" data-close>${t("Done")}</button></div>`;
   $("#g-copy").onclick = async () => { await navigator.clipboard.writeText($("#g-c").value); $("#g-changed").hidden = true; notify(txt("Code copied.")); };
+  installGuide($("#g-install"));
   S = await ask("/api/state"); paint(); conn(); countDown(request, first.seconds);
 }
 

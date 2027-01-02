@@ -23,6 +23,7 @@ import (
 	"github.com/vcarulla/sugaar/internal/model"
 	"github.com/vcarulla/sugaar/internal/msg"
 	"github.com/vcarulla/sugaar/internal/report"
+	"github.com/vcarulla/sugaar/internal/setup"
 	"github.com/vcarulla/sugaar/internal/vault"
 )
 
@@ -306,7 +307,7 @@ func TestInTheBrowser(t *testing.T) {
 		p.s.reader = func(context.Context, string) (*report.Report, error) {
 			return &report.Report{Schema: report.Schema, Platform: "windows/amd64", Notices: []msg.M{}, Scopes: []string{"os"},
 				Place: &model.Place{Distro: "windows", Version: "10.0.26300", Packages: map[string]string{"windows": "10.0.26300.1"},
-					Loose: map[string]model.Loose{}, Added: []string{}, Kernels: []string{}, Name: "Windows 11 Pro"}}, nil
+					Loose: map[string]report.Loose{}, Added: []string{}, Kernels: []string{}, Name: "Windows 11 Pro"}}, nil
 		}
 		p.expect(200, "POST", "/api/local/save", `{"host":"pc"}`)
 		p.open("/?again#hosts?host=pc")
@@ -424,6 +425,40 @@ func TestInTheBrowser(t *testing.T) {
 		p.open("/")
 		p.shows("#nav", "Vulnerabilidades")
 		p.until(`document.documentElement.dataset.theme === "dark" && document.documentElement.lang === "es"`)
+	})
+
+	t.Run("the commands to connect a host", func(t *testing.T) {
+		p := openTab(t, browser)
+		p.enter()
+		for _, width := range []int64{390, 1280} {
+			p.run(chromedp.EmulateViewport(width, 844))
+			p.section("hosts")
+			p.eval(`connect("web-1")`)
+			p.eval(`$("#g-d").value = "127.0.0.1"; if (!$("#g-p").readOnly) $("#g-p").value = ` + strconv.Itoa(freePort(t)))
+			p.click("#editor .primary")
+			p.shows("#g-install", "Windows")
+			p.sound("the code", width)
+			for system, x := range map[string]struct{ id, install, option string }{
+				"linux": {"linux", "sudo ./sugaar-agent install", "--docker"}, "darwin": {"macos", "./sugaar-agent install", ""},
+				"windows": {"windows", `.\sugaar-agent.exe install`, "--user-programs"}} {
+				p.click(`[data-system="` + x.id + `"]`)
+				p.shows("#g-install", x.install)
+				if s := p.text("#g-install"); strings.Contains(s, x.install+" --") {
+					t.Error("an option that was not chosen:", s)
+				}
+				if x.option != "" {
+					p.click("#g-extra")
+					p.shows("#g-install", x.install+" "+x.option)
+				}
+				p.sound("the commands for "+x.id, width)
+				// What the page links to is what gets published.
+				for _, chip := range []string{"amd64", "arm64"} {
+					p.until(`!!document.querySelector('#g-install a[href$="/releases/latest/download/` + setup.AgentFile(system, chip) + `"]')`)
+				}
+			}
+			p.click("#editor .primary[data-close]")
+			p.closed()
+		}
 	})
 
 	t.Run("a new version, from the announcement to the restart", func(t *testing.T) {

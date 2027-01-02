@@ -1,4 +1,4 @@
-package report
+package intake
 
 import (
 	"context"
@@ -9,6 +9,7 @@ import (
 	"github.com/vcarulla/sugaar/internal/catalog"
 	"github.com/vcarulla/sugaar/internal/model"
 	"github.com/vcarulla/sugaar/internal/msg"
+	"github.com/vcarulla/sugaar/internal/report"
 	ver "github.com/vcarulla/sugaar/internal/version"
 )
 
@@ -20,12 +21,12 @@ type Oddity struct {
 }
 
 // Odd compares the report with what the host had reported before. It goes before Apply.
-func Odd(ctx context.Context, tx *sql.Tx, host string, i *Report) ([]Oddity, error) {
+func Odd(ctx context.Context, tx *sql.Tx, host string, i *report.Report) ([]Oddity, error) {
 	t, err := model.Read(ctx, tx)
 	if err != nil {
 		return nil, err
 	}
-	now := map[string]Product{}
+	now := map[string]report.Product{}
 	for _, p := range i.Products {
 		now[p.Origin] = p
 	}
@@ -37,7 +38,7 @@ func Odd(ctx context.Context, tx *sql.Tx, host string, i *Report) ([]Oddity, err
 			continue
 		}
 		p, has := now[o]
-		scope, withDetail := scopeOf(o)
+		scope, withDetail := report.ScopeOf(o)
 		if withDetail && slices.Contains(i.Scopes, scope) {
 			total++
 			if !has {

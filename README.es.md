@@ -36,7 +36,7 @@ datos dan siempre el mismo resultado. Cómo se eligieron y qué tan bien funcion
 
 ## Qué hace
 
-- **Encuentra lo que tenés.** Revisa la computadora donde corre. Un agente chico informa desde las demás, y también podés
+- **Encuentra lo que tenés.** Revisa la computadora donde corre. Un [agente chico](docs/GUIDE.md#connecting-hosts) informa desde las demás, y también podés
   usar un CSV o un buscador.
 - **Dice qué va primero.** Combina explotación confirmada, probabilidad de explotación, gravedad y si se puede llegar al
   equipo desde internet.

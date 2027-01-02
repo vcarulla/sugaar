@@ -26,7 +26,9 @@ Only the latest version gets fixes. This is a project kept by one person, withou
   Sugaar says so.
   Reports are fully validated before they are saved. Anything unusual is flagged, but a careful liar is not detected.
 - **The agent service** runs without privileges: on Linux, as a disposable, isolated user; on Windows, as the
-  LocalService account. On a Mac it uses the account of whoever installs it, without administrator rights.
+  LocalService account. On a Mac it uses the account of whoever installs it, without administrator rights. It is a program of
+  its own, without the page, the lists or the database, so there is less to attack on each host. It is not signed yet: how to
+  check the file is in the [guide](docs/GUIDE.md#connecting-hosts).
 - **Log**: changes to the inventory, the decisions, the hosts, the sources and the settings save who made them, in the
   same transaction. How each person looks at the page (language, columns) and asking for an update are not recorded.
 - **Privacy**: by itself, Sugaar only asks the internet for complete public lists, and they are compared on your computer. The
@@ -57,7 +59,7 @@ Only the latest version gets fixes. This is a project kept by one person, withou
   others can open it.
 - **Tampering**: encryption hides the data, but does not detect whether someone modified the file.
 - **The network**: it does not use HTTPS because nothing leaves the computer. Do not publish it behind a proxy.
-- **`agent install --docker`** adds the service to the docker group, which is equivalent to administrator. The agent only
+- **`sugaar-agent install --docker`** adds the service to the docker group, which is equivalent to administrator. The agent only
   makes read requests, but whoever compromised it would have that access.
 - The log can be modified by anyone who has the key of the database. When you export it, Sugaar warns if actions are
   missing, not if a text was changed.

@@ -70,6 +70,11 @@ The data cannot be recovered. `sugaar key show` gives you a copy to keep away fr
 Yes, on each one you want to report by itself. Each virtual machine counts as a host. The rest is added by hand or from a
 spreadsheet.
 
+**Do I have to install the whole Sugaar on each host?**
+No. The agent is another program, `sugaar-agent`, of 3 to 9 MB depending on the system: it has neither the page nor the lists nor the database. When you
+create a code, its page shows how to download and install it on Linux, macOS and Windows. The steps are also in the
+[guide](GUIDE.md#connecting-hosts).
+
 **What happens if the code expires without being used?**
 It lasts 10 minutes. While its window is open there is a countdown, and when it ends another code appears by itself, for up to
 an hour; the previous one stops working. If you close the window, the host stays in the list with "The code expired", so you

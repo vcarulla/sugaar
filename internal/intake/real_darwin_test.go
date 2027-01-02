@@ -1,10 +1,11 @@
-package report
+package intake
 
 import (
 	"fmt"
 	"os"
 	"testing"
 
+	"github.com/vcarulla/sugaar/internal/report"
 	"github.com/vcarulla/sugaar/internal/vault"
 )
 
@@ -19,11 +20,11 @@ func TestMacReal(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer b.Close()
-	i, err := Read(t.Context(), "test")
+	i, err := report.Read(t.Context(), "test")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := i.Resolve(t.Context(), b, nil); err != nil {
+	if err := Resolve(t.Context(), b, i, nil); err != nil {
 		t.Fatal(err)
 	}
 	for _, p := range i.Products {

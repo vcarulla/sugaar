@@ -33,14 +33,40 @@ install the new one over it. The data is kept apart and is not touched.
 
 ## Connecting hosts
 
-**Hosts > Add a host > Another host** creates a code that works once. On the other host, with this same program:
+**Hosts > Add a host > Another host** creates a code that works once. On the other host you install the
+agent: a small program, of 3 to 9 MB depending on the system, that only reads versions and sends them. It does not need the whole Sugaar. The page of
+the code has these same commands, ready to copy.
+
+**Linux** with systemd, in a terminal:
 
 ```bash
-sugaar agent show             # shows what would be reported, without sending anything
-sudo sugaar agent install     # Linux with systemd; it asks for the code
-sugaar agent install          # Windows, in an administrator terminal
-sugaar agent install          # Mac, without sudo
+curl -fL https://github.com/vcarulla/sugaar/releases/latest/download/sugaar-agent-linux-$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz | tar xz
+sudo ./sugaar-agent install
 ```
+
+**macOS**, in the Terminal, without `sudo` and with the account that uses that Mac:
+
+```bash
+curl -fL https://github.com/vcarulla/sugaar/releases/latest/download/sugaar-agent-macos.tar.gz | tar xz
+./sugaar-agent install
+```
+
+**Windows**, in PowerShell opened as administrator:
+
+```powershell
+curl.exe -fLo sugaar-agent.exe "https://github.com/vcarulla/sugaar/releases/latest/download/sugaar-agent-windows-$($env:PROCESSOR_ARCHITECTURE.ToLower()).exe"
+.\sugaar-agent.exe install
+```
+
+It asks for the code. Once it is installed, you can delete the file you downloaded.
+
+- **Without internet on that host**: download the file on another one, from the
+  [latest version](https://github.com/vcarulla/sugaar/releases/latest), and copy it.
+- **To see what it will report** before installing it, without sending anything: `./sugaar-agent show`.
+- **To check the file**: `gh attestation verify <file> --repo vcarulla/sugaar`, with the file as it was downloaded.
+- **To update it**: download it again and install it with a new code, from **New code** in Hosts.
+- **To remove it**: `sugaar-agent uninstall`, with `sudo` on Linux and as administrator on Windows.
+- **If you already have Sugaar there**, `sugaar agent` has the same commands.
 
 The agent reports when it starts and every six hours, or as often as you choose in the settings or on the page of each host.
 

@@ -82,10 +82,10 @@ func (i *Report) docker(ctx context.Context, d docker) {
 	case errors.Is(err, fs.ErrNotExist):
 		return // no Docker
 	case errors.Is(err, fs.ErrPermission):
-		i.notify(msg.T("There is Docker, but the agent has no permission to read it: install the agent with --docker"))
+		i.Notify(msg.T("There is Docker, but the agent has no permission to read it: install the agent with --docker"))
 		return
 	case err != nil:
-		i.notify(msg.T("Docker did not answer"))
+		i.Notify(msg.T("Docker did not answer"))
 		return
 	}
 	if !i.has("docker") {
@@ -93,7 +93,7 @@ func (i *Report) docker(ctx context.Context, d docker) {
 	}
 	var cs []container
 	if err := d.json(ctx, "/containers/json?all=1", &cs); err != nil {
-		i.notify(msg.T("Could not read the list of containers"))
+		i.Notify(msg.T("Could not read the list of containers"))
 		return
 	}
 	complete := true
@@ -131,7 +131,7 @@ func (i *Report) docker(ctx context.Context, d docker) {
 	if complete {
 		i.Scopes = append(i.Scopes, ScopeDocker)
 	} else {
-		i.notify(msg.T("Some Docker images could not be read"))
+		i.Notify(msg.T("Some Docker images could not be read"))
 	}
 }
 

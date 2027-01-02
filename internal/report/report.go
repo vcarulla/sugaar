@@ -4,8 +4,6 @@
 package report
 
 import (
-	"cmp"
-	"context"
 	"fmt"
 	"regexp"
 	"slices"
@@ -15,9 +13,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/vcarulla/sugaar/internal/catalog"
-	"github.com/vcarulla/sugaar/internal/model"
 	"github.com/vcarulla/sugaar/internal/msg"
-	"github.com/vcarulla/sugaar/internal/vault"
 )
 
 // Schema goes up when the format stops being compatible.
@@ -55,20 +51,20 @@ type Product struct {
 }
 
 type Report struct {
-	Schema       int          `json:"schema"`
-	Agent        string       `json:"agent"` // program version
-	Platform     string       `json:"platform"`
-	Place        *model.Place `json:"place"`
-	Products     []Product    `json:"products"`
-	Scopes       []string     `json:"scopes"`
-	Uncatalogued []string     `json:"-"` // what is not in the lists; filled in by Resolve
-	Notices      []msg.M      `json:"notices"`
+	Schema       int       `json:"schema"`
+	Agent        string    `json:"agent"` // program version
+	Platform     string    `json:"platform"`
+	Place        *Place    `json:"place"`
+	Products     []Product `json:"products"`
+	Scopes       []string  `json:"scopes"`
+	Uncatalogued []string  `json:"-"` // what is not in the lists; filled in by the server
+	Notices      []msg.M   `json:"notices"`
 
 	accounts bool // read also what each person installed only for them
 }
 
-// scopeOf tells who could say that something is gone. What has no detail, such as the system, never is.
-func scopeOf(origin string) (scope string, withDetail bool) {
+// ScopeOf tells who could say that something is gone. What has no detail, such as the system, never is.
+func ScopeOf(origin string) (scope string, withDetail bool) {
 	scope, _, withDetail = strings.Cut(origin, "/")
 	if scope == ScopeWindows && strings.HasSuffix(origin, onlyUser) {
 		scope = ScopeAccounts
@@ -76,7 +72,7 @@ func scopeOf(origin string) (scope string, withDetail bool) {
 	return scope, withDetail
 }
 
-func (i *Report) notify(m msg.M) { i.Notices = append(i.Notices, m) }
+func (i *Report) Notify(m msg.M) { i.Notices = append(i.Notices, m) }
 
 func (i *Report) has(origin string) bool {
 	return slices.ContainsFunc(i.Products, func(p Product) bool { return p.Origin == origin })
@@ -98,8 +94,7 @@ const (
 	maxOwn      = 200  // of each person
 	maxListed   = 1900 // in all
 	maxPackages = 20_000
-	maxProducts = 2_000
-	maxSame     = 50 // of one product on one host
+	MaxProducts = 2_000
 	maxArgs     = 10
 	maxTexts    = 100 // in one message, counting those inside others
 )
@@ -144,39 +139,8 @@ func sameShape(m msg.M) bool {
 	return true
 }
 
-// Resolve names what the agent did not know: the server has the NVD list and a catalog that may be
-// newer. Whatever is still nameless goes to Uncatalogued. known has the product the inventory holds
-// for each origin: if it was corrected by hand, that is respected.
-func (i *Report) Resolve(ctx context.Context, q vault.Querier, known map[string]string) error {
-	i.Uncatalogued = nil
-	named := []Product{}
-	for _, p := range i.Products {
-		if p.program() {
-			p.Name = known[p.Origin]
-			if p.Name == "" {
-				var err error
-				if p.Name, err = p.search(ctx, q); err != nil {
-					return err
-				}
-			}
-			p.Version = trim(p.Name, p.Version)
-		} else if p.Name == "" {
-			p.Name = catalog.ByImage(p.image())
-			if catalog.Of(p.Name).Command != "" {
-				p.Version = "" // the tag of this image does not tell the version
-			}
-		}
-		if p.Name != "" {
-			named = append(named, p)
-		} else if n := cmp.Or(p.Title, p.image()); p.Active && !slices.Contains(i.Uncatalogued, n) {
-			i.Uncatalogued = append(i.Uncatalogued, n)
-		}
-	}
-	i.Products = named
-	return nil
-}
-
-func (p Product) image() string {
+// Image is the one of a container, without its tag.
+func (p Product) Image() string {
 	r, _, _ := strings.Cut(strings.TrimPrefix(p.Origin, "docker/"), "#")
 	return r
 }
@@ -194,7 +158,7 @@ func (i *Report) Validate() error {
 	if !short(i.Agent, 60) || !short(i.Platform, 60) {
 		return wrong("agent")
 	}
-	if len(i.Products) > maxProducts || len(i.Notices) > 50 || len(i.Scopes) > 5 {
+	if len(i.Products) > MaxProducts || len(i.Notices) > 50 || len(i.Scopes) > 5 {
 		return msg.E("The report is not valid: too many items")
 	}
 	for _, m := range i.Notices {
@@ -209,7 +173,7 @@ func (i *Report) Validate() error {
 	}
 	seen := map[string]bool{}
 	for _, p := range i.Products {
-		has := catalog.Has(p.Name) || p.Name == "" && (strings.HasPrefix(p.Origin, "docker/") || p.program())
+		has := catalog.Has(p.Name) || p.Name == "" && (strings.HasPrefix(p.Origin, "docker/") || p.IsProgram())
 		if !has || !origin.MatchString(p.Origin) || seen[p.Origin] || p.Version != "" && !version.MatchString(p.Version) {
 			return wrongValue("products", p.Origin)
 		}
@@ -227,7 +191,7 @@ func (i *Report) Validate() error {
 	return validatePlace(i.Place)
 }
 
-func validatePlace(l *model.Place) error {
+func validatePlace(l *Place) error {
 	if l.Origin != "" || l.Seen != "" { // set by the server
 		return wrong("origin, seen")
 	}

@@ -103,3 +103,4 @@ form fieldset{border:0;padding:0;margin:0}form legend{padding:0;margin-top:12px;
 @media(max-width:640px){td .footer{flex-wrap:wrap}}
 input[type=file]{max-width:100%;min-width:0}
 #program{max-width:1400px;margin:auto;padding:0 20px 24px;font-size:.85rem;color:var(--muted);text-align:center}#program a{color:inherit}.signed-out #program{display:none}#main dl+.sub{margin-top:12px}.note .link{margin-inline-start:8px}
+button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}.steps{padding-left:20px;margin:0}.steps li{margin:0 0 14px}.steps pre{margin:6px 0 8px}#g-install .checkbox{align-items:flex-start;margin:14px 0}#g-install .checkbox small{display:block}

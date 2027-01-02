@@ -124,16 +124,16 @@ func (i *Report) installedPrograms(xs []installed, complete, accounts bool) {
 		i.Products = append(i.Products, p)
 	}
 	if over[""] {
-		i.notify(msg.T("There are more than {max} applications: the rest were not read", "max", maxApps))
+		i.Notify(msg.T("There are more than {max} applications: the rest were not read", "max", maxApps))
 		complete = false
 		delete(over, "")
 	}
 	if len(over) > 0 {
-		i.notify(msg.T("{n} account has too many programs of its own: some were not read|{n} accounts have too many programs of their own: some were not read", "n", len(over)))
+		i.Notify(msg.T("{n} account has too many programs of its own: some were not read|{n} accounts have too many programs of their own: some were not read", "n", len(over)))
 		accounts = false
 	}
 	if nameless > 0 {
-		i.notify(msg.T("{n} application does not tell its name or version|{n} applications do not tell their name or version", "n", nameless))
+		i.Notify(msg.T("{n} application does not tell its name or version|{n} applications do not tell their name or version", "n", nameless))
 	}
 	if complete {
 		i.Scopes = append(i.Scopes, ScopeWindows)

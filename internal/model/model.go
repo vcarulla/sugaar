@@ -18,6 +18,7 @@ import (
 	"github.com/vcarulla/sugaar/internal/catalog"
 	"github.com/vcarulla/sugaar/internal/dates"
 	"github.com/vcarulla/sugaar/internal/msg"
+	"github.com/vcarulla/sugaar/internal/report"
 	"github.com/vcarulla/sugaar/internal/texts"
 	"github.com/vcarulla/sugaar/internal/vault"
 )
@@ -85,35 +86,8 @@ type Card struct {
 	Environment string `json:"environment"` // inherited by its products, except those with their own
 }
 
-type Kernel struct {
-	Runs    string `json:"runs"`
-	Source  string `json:"source"`
-	Version string `json:"version"`
-}
-
-type Loose struct {
-	Version  string   `json:"version"`
-	Binaries []string `json:"binaries"`
-}
-
-// Place is a system with packages: a host or a Proxmox container.
-type Place struct {
-	Distro   string            `json:"distro"`
-	Version  string            `json:"version"`
-	Origin   string            `json:"origin"`
-	Seen     string            `json:"seen"`
-	Packages map[string]string `json:"packages"`
-	Loose    map[string]Loose  `json:"loose"`
-	Added    []string          `json:"added"`
-	Kernel   *Kernel           `json:"kernel"`
-	Kernels  []string          `json:"kernels"`
-	Reboot   bool              `json:"reboot"`
-	Reason   msg.M             `json:"reason"` // why it needs a reboot
-	Auto     bool              `json:"auto"`
-	Lists    int64             `json:"lists"`
-	Name     string            `json:"name"`  // "Windows 11 Pro 24H2"
-	Cycle    string            `json:"cycle"` // name in endoflife.date, if the version does not give it
-}
+// Place is a system with packages, as its host reports it.
+type Place = report.Place
 
 // Base is the system inside a container.
 type Base struct {
@@ -428,7 +402,7 @@ func (f Card) Save(ctx context.Context, q vault.Querier, host string) error {
 	return err
 }
 
-func (l Place) Save(ctx context.Context, q vault.Querier, name string) error {
+func SavePlace(ctx context.Context, q vault.Querier, l Place, name string) error {
 	raw, err := json.Marshal(l)
 	if err != nil {
 		return err

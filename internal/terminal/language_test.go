@@ -1,4 +1,4 @@
-package main
+package terminal
 
 import (
 	"errors"
@@ -52,7 +52,7 @@ func TestErrorInLanguage(t *testing.T) {
 		{&fs.PathError{Op: "open", Path: "p", Err: bad}, "open p: Mal"},
 		{errors.New("plain"), "plain"},
 	} {
-		if s := inLanguage(c.err, look); s != c.want {
+		if s := InLanguage(c.err, look); s != c.want {
 			t.Errorf("%q, expected %q", s, c.want)
 		}
 	}

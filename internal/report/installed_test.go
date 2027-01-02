@@ -89,18 +89,18 @@ func TestInstalledPrograms(t *testing.T) {
 	if n < 0 || i.Products[n].Title != "Tool" || i.Products[n].Version != "2.0" || !slices.Equal(i.Products[n].Hints, []string{"maker"}) {
 		t.Error("someone else changed it", n)
 	}
-	if s, _ := scopeOf("win/tool" + mark("two")); s != ScopeAccounts || mark(ownProgram) != "#user" {
+	if s, _ := ScopeOf("win/tool" + mark("two")); s != ScopeAccounts || mark(ownProgram) != "#user" {
 		t.Error(s)
 	}
 	if short("bad \xed\xa0\x80", 200) {
 		t.Error("text that JSON would change")
 	}
 	for o, want := range map[string]string{"win/x": "win", "win/x#user": "win-user", "app/x#user": "app", "docker/a#b": "docker"} {
-		if s, detail := scopeOf(o); s != want || !detail {
+		if s, detail := ScopeOf(o); s != want || !detail {
 			t.Error(o, s)
 		}
 	}
-	if _, detail := scopeOf("os"); detail {
+	if _, detail := ScopeOf("os"); detail {
 		t.Error("the system has no detail")
 	}
 }

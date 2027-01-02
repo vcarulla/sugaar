@@ -2,7 +2,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"crypto/rand"
 	"errors"
@@ -14,7 +13,6 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime"
-	"runtime/debug"
 	"strings"
 	"syscall"
 
@@ -22,11 +20,13 @@ import (
 
 	"github.com/vcarulla/sugaar"
 	_ "github.com/vcarulla/sugaar/addons"
-	"github.com/vcarulla/sugaar/internal/i18n"
+	"github.com/vcarulla/sugaar/internal/agentcli"
 	"github.com/vcarulla/sugaar/internal/model"
 	"github.com/vcarulla/sugaar/internal/msg"
 	"github.com/vcarulla/sugaar/internal/setup"
+	"github.com/vcarulla/sugaar/internal/terminal"
 	"github.com/vcarulla/sugaar/internal/vault"
+	ver "github.com/vcarulla/sugaar/internal/version"
 	"github.com/vcarulla/sugaar/internal/web"
 )
 
@@ -35,55 +35,22 @@ var (
 	official string  // not empty in the published ones, which can update themselves
 )
 
-const langHelp = "language of the messages, such as en or es (default: the one of the system)"
-
-type command struct {
-	name string // what is typed
-	what msg.M
-}
-
-type help struct {
-	intro    []msg.M
-	usage    msg.M
-	commands []command
-}
-
-func (h help) print(fs *flag.FlagSet) {
-	w := fs.Output()
-	for _, m := range h.intro {
-		sayTo(w, m)
-	}
-	fmt.Fprintln(w)
-	sayTo(w, h.usage)
-	fmt.Fprintln(w)
-	look := i18n.In(chosen())
-	for _, c := range h.commands {
-		if c.name == "" {
-			c.name = msg.T("(no command)").In(look)
-		}
-		fmt.Fprintf(w, "  %-20s %s\n", c.name, c.what.In(look))
-	}
-	fmt.Fprintln(w)
-	sayTo(w, msg.T("Options:"))
-	fs.PrintDefaults()
-}
-
-func mainHelp() help {
-	return help{
-		intro: []msg.M{msg.T("SUGAAR · Ekaitzaren aurretik (eu.) Before the storm."), msg.T("System for Unified Gathering and Analysis of Asset Risks.")},
-		usage: msg.T("Usage: {command}", "command", "sugaar [options] [command]"),
-		commands: []command{
-			{"", msg.T("opens the interface in the browser")},
-			{"open", msg.T("the same, without keeping this terminal busy")},
-			{"install", msg.T("leaves it among your applications, with its icon")},
-			{"uninstall", msg.T("removes it from your applications; the data stays")},
-			{"update", msg.T("downloads the public lists that are out of date")},
-			{"catalog load <file>", msg.T("adds custom products to this installation")},
-			{"key show", msg.T("shows the recovery key of the database")},
-			{"key load", msg.T("saves a recovery key on this computer")},
-			{"agent", msg.T("reports the versions of this host (sugaar agent --help)")},
-			{"version", msg.T("shows the version of this program")},
-			{"licenses", msg.T("shows its license and those of its libraries")},
+func mainHelp() terminal.Help {
+	return terminal.Help{
+		Intro: []msg.M{msg.T("SUGAAR · Ekaitzaren aurretik (eu.) Before the storm."), msg.T("System for Unified Gathering and Analysis of Asset Risks.")},
+		Usage: msg.T("Usage: {command}", "command", "sugaar [options] [command]"),
+		Commands: []terminal.Command{
+			{Name: "", What: msg.T("opens the interface in the browser")},
+			{Name: "open", What: msg.T("the same, without keeping this terminal busy")},
+			{Name: "install", What: msg.T("leaves it among your applications, with its icon")},
+			{Name: "uninstall", What: msg.T("removes it from your applications; the data stays")},
+			{Name: "update", What: msg.T("downloads the public lists that are out of date")},
+			{Name: "catalog load <file>", What: msg.T("adds custom products to this installation")},
+			{Name: "key show", What: msg.T("shows the recovery key of the database")},
+			{Name: "key load", What: msg.T("saves a recovery key on this computer")},
+			{Name: "agent", What: msg.T("reports the versions of this host (sugaar agent --help)")},
+			{Name: "version", What: msg.T("shows the version of this program")},
+			{Name: "licenses", What: msg.T("shows its license and those of its libraries")},
 		},
 	}
 }
@@ -98,7 +65,7 @@ func main() {
 	err := run(ctx)
 	failed := err != nil && !errors.Is(err, context.Canceled)
 	if failed {
-		fmt.Fprintln(os.Stderr, "ERROR:", inLanguage(err, i18n.In(chosen())))
+		fmt.Fprintln(os.Stderr, "ERROR:", terminal.InLanguage(err, terminal.Lookup()))
 	}
 	if icon == "install" {
 		pause()
@@ -110,7 +77,7 @@ func main() {
 
 func run(ctx context.Context) error {
 	if len(os.Args) > 1 && os.Args[1] == "agent" {
-		return runAgent(ctx, os.Args[2:])
+		return agentcli.Run(ctx, "sugaar agent", version, os.Args[2:])
 	}
 	folder := flag.String("data", "", "folder of the data")
 	file := flag.String("key-file", os.Getenv("SUGAAR_KEY_FILE"),
@@ -118,8 +85,8 @@ func run(ctx context.Context) error {
 	port := flag.Int("port", 8787, "local port")
 	noOpen := flag.Bool("no-open", false, "do not open the browser")
 	noUpdate := flag.Bool("no-update", false, "do not download the lists automatically")
-	flag.StringVar(&language, "lang", "", langHelp)
-	flag.Usage = func() { mainHelp().print(flag.CommandLine) }
+	terminal.LanguageOption(flag.CommandLine)
+	flag.Usage = func() { mainHelp().Print(flag.CommandLine) }
 	flag.Parse()
 	typed := strings.Join(flag.Args(), " ")
 	if typed == "licenses" {
@@ -127,7 +94,7 @@ func run(ctx context.Context) error {
 		return nil
 	}
 	if typed == "version" {
-		fmt.Println("sugaar", version, runtime.GOOS+"/"+runtime.GOARCH, revision())
+		fmt.Println("sugaar", version, runtime.GOOS+"/"+runtime.GOARCH, ver.Revision())
 		return nil
 	}
 	if *folder == "" {
@@ -186,10 +153,10 @@ func run(ctx context.Context) error {
 			return err
 		}
 		list := strings.Join(ns, ", ")
-		say(msg.T("Custom products: {list}.", "list", list))
+		terminal.Say(msg.T("Custom products: {list}.", "list", list))
 		return vault.LogAction(ctx, b, "", msg.T("loaded custom products"), msg.Text(list))
 	case "update":
-		errs, err := web.UpdateAll(ctx, b, false, nil, say, func(int, int) {})
+		errs, err := web.UpdateAll(ctx, b, false, nil, terminal.Say, func(int, int) {})
 		if err == nil && len(errs) > 0 {
 			err = msg.E("{n} source could not be downloaded|{n} sources could not be downloaded", "n", len(errs))
 		}
@@ -202,7 +169,7 @@ func run(ctx context.Context) error {
 		return err
 	}
 	s.OnQuit(quit)
-	s.Program(version, revision())
+	s.Program(version, ver.Revision())
 	if official != "" && setup.Replaceable() {
 		s.SelfUpdate(func() error { return reopen(dir, *port, *file, *noUpdate) })
 	}
@@ -219,10 +186,10 @@ func run(ctx context.Context) error {
 		defer remove()
 	}
 	webURL := s.Address()
-	say(msg.Text("Sugaar " + about()))
-	say(msg.T("Sugaar is open at {address}", "address", webURL))
-	say(msg.T("Encrypted data in {folder}", "folder", dir))
-	say(msg.T("Ctrl+C to close."))
+	terminal.Say(msg.Text("Sugaar " + about()))
+	terminal.Say(msg.T("Sugaar is open at {address}", "address", webURL))
+	terminal.Say(msg.T("Encrypted data in {folder}", "folder", dir))
+	terminal.Say(msg.T("Ctrl+C to close."))
 	if !*noOpen {
 		target, remove, err := withoutCode(dir, webURL)
 		defer remove()
@@ -230,7 +197,7 @@ func run(ctx context.Context) error {
 			err = open(target)
 		}
 		if err != nil {
-			say(msg.T("Could not open the browser: go to the address above."))
+			terminal.Say(msg.T("Could not open the browser: go to the address above."))
 		}
 	}
 	s.ResumeNetwork(ctx)
@@ -287,54 +254,28 @@ func showKey(keys vault.Keyring) error {
 	if err != nil {
 		return err
 	}
-	say(msg.T("This key opens the database. Keep it outside this computer, in a password manager:"))
+	terminal.Say(msg.T("This key opens the database. Keep it outside this computer, in a password manager:"))
 	fmt.Println()
 	fmt.Println(k)
 	return nil
 }
 
 func loadKey(keys vault.Keyring) error {
-	k, err := askSecret(msg.T("Recovery key (it is not shown when you type it):"))
+	k, err := terminal.AskSecret(msg.T("Recovery key (it is not shown when you type it):"))
 	if err != nil {
 		return err
 	}
 	if err := keys.Save(strings.ToLower(k)); err != nil {
 		return err
 	}
-	say(msg.T("Key saved."))
+	terminal.Say(msg.T("Key saved."))
 	return nil
-}
-
-// askSecret reads it without showing it, or from the input if there is no terminal.
-func askSecret(prompt msg.M) (string, error) {
-	if fd := int(os.Stdin.Fd()); term.IsTerminal(fd) {
-		fmt.Print(prompt.In(i18n.In(chosen())), " ")
-		b, err := term.ReadPassword(fd)
-		fmt.Println()
-		return strings.TrimSpace(string(b)), err
-	}
-	l, err := bufio.NewReader(os.Stdin).ReadString('\n')
-	if err != nil && l == "" {
-		return "", err
-	}
-	return strings.TrimSpace(l), nil
 }
 
 // about is the version and, if it is known, the commit it was built from.
 func about() string {
-	if r := revision(); r != "" {
+	if r := ver.Revision(); r != "" {
 		return version + " (" + r + ")"
 	}
 	return version
-}
-
-func revision() string {
-	if i, ok := debug.ReadBuildInfo(); ok {
-		for _, s := range i.Settings {
-			if s.Key == "vcs.revision" {
-				return s.Value[:min(len(s.Value), 12)]
-			}
-		}
-	}
-	return ""
 }

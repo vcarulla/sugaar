@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/vcarulla/sugaar/internal/catalog"
-	"github.com/vcarulla/sugaar/internal/model"
 	"github.com/vcarulla/sugaar/internal/msg"
 	ver "github.com/vcarulla/sugaar/internal/version"
 )
@@ -89,7 +88,7 @@ func readOSRelease(raw string) (id, number, name string) {
 func (i *Report) linux(ctx context.Context) {
 	raw, err := os.ReadFile("/etc/os-release")
 	if err != nil {
-		i.notify(msg.T("Could not read which system this is"))
+		i.Notify(msg.T("Could not read which system this is"))
 		return
 	}
 	id, num, name := readOSRelease(string(raw))
@@ -97,19 +96,19 @@ func (i *Report) linux(ctx context.Context) {
 		i.Products = append(i.Products, Product{Origin: ScopeSystem, Name: id, Version: num, Active: true})
 	}
 	if !number.MatchString(num) || id != "ubuntu" && id != "debian" {
-		i.notify(msg.T("There is no list of patches for {system} yet: only the containers are reported", "system", fmt.Sprintf("%.100s", name)))
+		i.Notify(msg.T("There is no list of patches for {system} yet: only the containers are reported", "system", fmt.Sprintf("%.100s", name)))
 		return
 	}
 	out, err := run(ctx, dpkgScript)
 	if err != nil || !strings.HasSuffix(out, "\nend\n") {
-		i.notify(msg.T("Could not read the list of packages"))
+		i.Notify(msg.T("Could not read the list of packages"))
 		return
 	}
 	i.dpkg(id, num, name, out)
 }
 
 func (i *Report) dpkg(id, num, name, out string) {
-	l := &model.Place{Distro: id, Version: num, Name: name, Packages: map[string]string{}, Loose: map[string]model.Loose{},
+	l := &Place{Distro: id, Version: num, Name: name, Packages: map[string]string{}, Loose: map[string]Loose{},
 		Added: []string{}, Kernels: []string{}}
 	type binary struct{ source, version, name string }
 	var binaries []binary
@@ -146,7 +145,7 @@ func (i *Report) dpkg(id, num, name, out string) {
 			}
 		case "kernel":
 			if ok = len(c) == 3 && kernel.MatchString(c[0]) && pkg.MatchString(c[1]) && pkgVersion.MatchString(c[2]); ok {
-				l.Kernel = &model.Kernel{Runs: c[0], Source: kernelSignature.ReplaceAllString(c[1], "linux"), Version: c[2]}
+				l.Kernel = &Kernel{Runs: c[0], Source: kernelSignature.ReplaceAllString(c[1], "linux"), Version: c[2]}
 			}
 		case "auto":
 			l.Auto = true
@@ -169,10 +168,10 @@ func (i *Report) dpkg(id, num, name, out string) {
 		}
 	}
 	if unclear > 0 {
-		i.notify(msg.T("{n} line of the package list is not clear: something may be missing|{n} lines of the package list are not clear: something may be missing", "n", unclear))
+		i.Notify(msg.T("{n} line of the package list is not clear: something may be missing|{n} lines of the package list are not clear: something may be missing", "n", unclear))
 	}
 	if len(l.Packages)+len(l.Loose) == 0 {
-		i.notify(msg.T("The list of packages is empty"))
+		i.Notify(msg.T("The list of packages is empty"))
 		return
 	}
 	i.Place = l

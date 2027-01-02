@@ -37,7 +37,7 @@ always give the same result for the same data. How they were chosen and how well
 
 ## What it does
 
-- **Finds what you have.** It checks the computer it runs on. A small agent reports from others, and you can also use a
+- **Finds what you have.** It checks the computer it runs on. A [small agent](docs/GUIDE.md#connecting-hosts) reports from others, and you can also use a
   CSV or a search box.
 - **Tells you what goes first.** It combines confirmed exploitation, probability of exploitation, severity and whether the
   host can be reached from the internet.

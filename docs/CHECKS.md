@@ -162,6 +162,8 @@ A review by someone who had not seen the code, on 2026-12-31, found these. All w
 | Opening from the icon when something is wrong | The reason is saved in a file and shown | By hand, 2026-12-31 |
 | A host asking its Docker for the containers | No connection is left open | Automatic |
 | Closing and opening Sugaar while a host is silent | It is told once, not again | Automatic |
+| The agent as a program of its own, built for the three systems | It carries neither the page nor the database. On a Mac it starts, is signed as the system asks and shows what it would report | Automatic, and by hand on macOS 27, 2027-01-02 |
+| Choosing the system and its option in the window of the code | Only its commands appear, and what it links to has the name that is published | Automatic, in Chrome |
 
 ## Not checked
 
@@ -169,5 +171,6 @@ A review by someone who had not seen the code, on 2026-12-31, found these. All w
 - A complete daily check that is halted because a source adds a lot: the calculation was tested, not the whole path.
 - The interface on Windows and Linux, in other browsers and on a real phone.
 - The agent as a service on a Mac, and Windows Server.
+- Installing the new, separate agent as a service, also over the earlier one, on a real Linux or Windows.
 - Names that look the same but use letters from another alphabet: they are accepted as different.
 - A security review by someone from outside.

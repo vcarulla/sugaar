@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/vcarulla/sugaar/internal/feeds"
+	"github.com/vcarulla/sugaar/internal/intake"
 	"github.com/vcarulla/sugaar/internal/model"
 	"github.com/vcarulla/sugaar/internal/msg"
 	"github.com/vcarulla/sugaar/internal/report"
@@ -34,7 +35,7 @@ func (s *Server) hasList(ctx context.Context) bool {
 
 // local gives the name of this computer, or empty, and what was chosen not to watch.
 func local(ctx context.Context, q vault.Querier) (host, seen string, skipped []string, err error) {
-	err = q.QueryRowContext(ctx, "SELECT host, seen FROM agent WHERE fingerprint=?", report.LocalFingerprint).Scan(&host, &seen)
+	err = q.QueryRowContext(ctx, "SELECT host, seen FROM agent WHERE fingerprint=?", intake.LocalFingerprint).Scan(&host, &seen)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", "", nil, nil
 	} else if err != nil {
@@ -48,10 +49,10 @@ func local(ctx context.Context, q vault.Querier) (host, seen string, skipped []s
 }
 
 func (s *Server) readLocal(ctx context.Context) (*report.Report, error) {
-	if _, busy := s.network.inProgress.LoadOrStore(report.LocalFingerprint, true); busy {
+	if _, busy := s.network.inProgress.LoadOrStore(intake.LocalFingerprint, true); busy {
 		return nil, wait(msg.T("This computer is already being checked."))
 	}
-	defer s.network.inProgress.Delete(report.LocalFingerprint)
+	defer s.network.inProgress.Delete(intake.LocalFingerprint)
 	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
 	i, err := s.reader(ctx, "")
@@ -80,9 +81,9 @@ func (s *Server) reviewLocal(ctx context.Context) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	present, err := report.Currents(ctx, s.b, host)
+	present, err := intake.Currents(ctx, s.b, host)
 	if err == nil {
-		err = i.Resolve(ctx, s.b, present)
+		err = intake.Resolve(ctx, s.b, i, present)
 	}
 	if err != nil {
 		return nil, err
@@ -160,7 +161,7 @@ func (s *Server) saveLocal(r *http.Request, user string) error {
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return err
 		}
-		if fingerprint != "" && fingerprint != report.LocalFingerprint {
+		if fingerprint != "" && fingerprint != intake.LocalFingerprint {
 			return msg.E("There is already a connected host with that name. Choose another.")
 		}
 		before, _, _, err := local(ctx, tx)
@@ -171,7 +172,7 @@ func (s *Server) saveLocal(r *http.Request, user string) error {
 			return msg.E("This computer is already saved as «{host}».", "host", before)
 		}
 		if before == "" {
-			if _, err := tx.ExecContext(ctx, "INSERT INTO agent VALUES(?,?,?,'','','','','','','','','')", p.Host, report.LocalFingerprint, now()); err != nil {
+			if _, err := tx.ExecContext(ctx, "INSERT INTO agent VALUES(?,?,?,'','','','','','','','','')", p.Host, intake.LocalFingerprint, now()); err != nil {
 				return err
 			}
 			if err := vault.LogAction(ctx, tx, user, msg.T("host: added this computer"), msg.Text(p.Host)); err != nil {
@@ -188,7 +189,7 @@ func (s *Server) saveLocal(r *http.Request, user string) error {
 	if err != nil {
 		return err
 	}
-	return s.apply(ctx, p.Host, report.LocalFingerprint, i, p.Skip)
+	return s.apply(ctx, p.Host, intake.LocalFingerprint, i, p.Skip)
 }
 
 // rereadLocal checks this computer again if that much time has passed. It says whether it did.
@@ -204,7 +205,7 @@ func (s *Server) rereadLocal(ctx context.Context, each time.Duration) bool {
 	}
 	i, err := s.readLocal(ctx)
 	if err == nil {
-		err = s.apply(ctx, host, report.LocalFingerprint, i, skipped)
+		err = s.apply(ctx, host, intake.LocalFingerprint, i, skipped)
 	}
 	if err != nil {
 		slog.Error("this computer", "error", err)

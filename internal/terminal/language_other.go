@@ -1,5 +1,5 @@
 //go:build !windows
 
-package main
+package terminal
 
 func systemLanguage() string { return "" } // the environment already said it

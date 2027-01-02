@@ -14,6 +14,7 @@ import (
 	"github.com/vcarulla/sugaar/internal/feeds"
 	"github.com/vcarulla/sugaar/internal/match"
 	"github.com/vcarulla/sugaar/internal/model"
+	"github.com/vcarulla/sugaar/internal/report"
 	"github.com/vcarulla/sugaar/internal/vault"
 )
 
@@ -54,7 +55,7 @@ func sameVersions(a, b model.All) bool {
 		return x.ID == y.ID && x.Product == y.Product && x.Version == y.Version && x.Component == y.Component
 	}) && maps.EqualFunc(a.Places, b.Places, func(x, y model.Place) bool {
 		return x.Distro == y.Distro && x.Version == y.Version && maps.Equal(x.Packages, y.Packages) && slices.Equal(x.Kernels, y.Kernels) &&
-			maps.EqualFunc(x.Loose, y.Loose, func(p, q model.Loose) bool { return p.Version == q.Version }) &&
+			maps.EqualFunc(x.Loose, y.Loose, func(p, q report.Loose) bool { return p.Version == q.Version }) &&
 			(x.Kernel == nil) == (y.Kernel == nil) && (x.Kernel == nil || *x.Kernel == *y.Kernel)
 	})
 }

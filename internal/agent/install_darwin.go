@@ -69,7 +69,7 @@ func Install(ctx context.Context, code string, _ Options) error {
 	if err := Prepare(folder); err != nil {
 		return err
 	}
-	program := filepath.Join(folder, "sugaar")
+	program := filepath.Join(folder, "sugaar-agent")
 	if err := copies.Copy(copies.Here(), program, os.Rename); err != nil {
 		return err
 	}
@@ -84,7 +84,11 @@ func Install(ctx context.Context, code string, _ Options) error {
 		return err
 	}
 	_ = launchctl("bootout", session()+"/"+service) // fails if it was not there
-	return launchctl("bootstrap", session(), d)
+	if err := launchctl("bootstrap", session(), d); err != nil {
+		return err
+	}
+	_ = os.Remove(filepath.Join(folder, "sugaar")) // where it was before having its own program
+	return nil
 }
 
 // Uninstall removes the service, the program and the identity.
